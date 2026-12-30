@@ -25,6 +25,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <mujoco_stage/Plugin.h>
 #include <mujoco_stage/Simulator.h>
 #include "miniaudio.h"
+#include "songs.h"
 
 using mujoco_stage::Simulator;
 
@@ -192,30 +193,6 @@ private:
     bool has_pedal_ = false;
     ma_device device_;
 };
-
-/***************************
- * The songs
- ***************************/
-
-struct Tone
-{
-    int note;  // 0: a rest
-    double beats;
-};
-
-// Ode to Joy, of the Symphony No. 9 of Beethoven (1824): the melody, and the bass
-const std::vector<std::vector<Tone>> ODE_TO_JOY = {
-    {{64, 1}, {64, 1}, {65, 1}, {67, 1}, {67, 1}, {65, 1}, {64, 1}, {62, 1}, {60, 1}, {60, 1}, {62, 1}, {64, 1}, {64, 1.5}, {62, 0.5}, {62, 2},
-     {64, 1}, {64, 1}, {65, 1}, {67, 1}, {67, 1}, {65, 1}, {64, 1}, {62, 1}, {60, 1}, {60, 1}, {62, 1}, {64, 1}, {62, 1.5}, {60, 0.5}, {60, 2},
-     {62, 1}, {62, 1}, {64, 1}, {60, 1}, {62, 1}, {64, 0.5}, {65, 0.5}, {64, 1}, {60, 1},
-     {62, 1}, {64, 0.5}, {65, 0.5}, {64, 1}, {62, 1}, {60, 1}, {62, 1}, {55, 2},
-     {64, 1}, {64, 1}, {65, 1}, {67, 1}, {67, 1}, {65, 1}, {64, 1}, {62, 1}, {60, 1}, {60, 1}, {62, 1}, {64, 1}, {62, 1.5}, {60, 0.5}, {60, 2}},
-    {{48, 2}, {52, 2}, {55, 2}, {50, 2}, {48, 2}, {52, 2}, {50, 2}, {55, 2},
-     {48, 2}, {52, 2}, {55, 2}, {50, 2}, {48, 2}, {52, 2}, {55, 2}, {48, 2},
-     {55, 2}, {52, 2}, {55, 2}, {52, 2}, {55, 2}, {52, 2}, {50, 2}, {0, 2},
-     {48, 2}, {52, 2}, {55, 2}, {50, 2}, {48, 2}, {52, 2}, {55, 2}, {48, 2}}};
-
-const std::map<std::string, std::vector<std::vector<Tone>>> SONGS = {{"none", {}}, {"ode_to_joy", ODE_TO_JOY}};
 }  // namespace
 
 class Piano : public mujoco_stage::Plugin
@@ -293,7 +270,6 @@ public:
                 clicks_[name] = time + CLICK_DURATION;
             clicked_.clear();
         }
-        speaker_->set_options(get_setting("volume").as_double(), get_setting("pedal").as_bool());
         play_song(sim, elapsed);
 
         const Eigen::VectorXd angles = sim.get_joint_positions(names_), speeds = sim.get_joint_velocities(names_);
@@ -305,7 +281,7 @@ public:
             {
                 key.is_down = true;
                 // As in a real piano, the speed of the key is what makes the note loud or soft
-                speaker_->press(key.note, std::clamp(speeds(j) / FASTEST, 0.1, 1.0), INSTRUMENTS.at(get_setting("instrument").as_text()));
+                speaker_->press(key.note, std::clamp(std::pow(std::max(0.0, speeds(j)) / FASTEST, 2), 0.05, 1.0), INSTRUMENTS.at(get_setting("instrument").as_text()));
             }
             else if (key.is_down && angles(j) < UP)
             {
@@ -325,6 +301,7 @@ private:
     // The keys go from 0 to 0.05 rad (see piano.xml). A note starts at DOWN and ends at UP: with only one limit, a key that trembles
     // there would play many
     static constexpr double DOWN = 0.03, UP = 0.02;
+    static constexpr double KEY_TIME = 0.08;  // s, enough for a key to go up and sound again
     static constexpr double CLICK_DURATION = 0.4;  // s
     static constexpr double FASTEST = 3.5;  // rad/s, for the loudest note
 
@@ -346,30 +323,31 @@ private:
 
     void play_song(Simulator& sim, const double& elapsed)
     {
-        const std::string song = get_setting("song").as_text();
-        if (song != song_)
+        const std::string name = get_setting("song").as_text();
+        if (name != song_)
         {
-            song_ = song;
+            song_ = name;
             beat_ = 0;
         }
+        const Song& song = songs_.at(name);
+        const double tempo = get_setting("tempo").as_double() / 60;  // beats per second
         std::map<int, double> notes;  // those that must be down now, and the torque of each one
-        double end = 0;
-        double torque = 0.25;  // the melody, and then the bass, which is softer
-        for (const std::vector<Tone>& hand : SONGS.at(song))
+        for (const Note& note : song.notes)
         {
-            double start = 0;
-            for (const Tone& tone : hand)
+            // It goes up a bit before the next one, which can be the same
+            const double beats = std::max(0.5 * note.beats, note.beats - KEY_TIME * tempo);
+            if (beat_ >= note.start && beat_ < note.start + beats)
             {
-                // It goes up a bit before the next one, which can be the same
-                if (tone.note > 0 && beat_ >= start && beat_ < start + tone.beats - 0.2)
-                    notes.emplace(tone.note, torque);
-                start += tone.beats;
+                double& torque = notes[note.key];
+                torque = std::max(torque, 0.1 + 0.3 * note.strength);
             }
-            end = std::max(end, start);
-            torque = 0.15;
         }
-        beat_ += elapsed * get_setting("tempo").as_double() / 60;
-        if (beat_ > end + 2)
+        // The pedal goes up for a moment when the chord changes, so that the notes of the previous one end
+        const bool has_pedal = !song.notes.empty() && beat_ >= song.pedal_from && std::fmod(beat_, 2) > KEY_TIME * tempo;
+        speaker_->set_options(get_setting("volume").as_double(), has_pedal || get_setting("pedal").as_bool());
+
+        beat_ += elapsed * tempo;
+        if (beat_ > song.beats)
             beat_ = 0;
         push(sim, notes);
     }
@@ -405,6 +383,7 @@ private:
     std::vector<std::string> clicked_;      // from update() to before_step(), which are in different threads
     std::map<std::string, double> clicks_;  // the time until which each key is pushed
     std::string song_;
+    const std::map<std::string, Song> songs_ = songs();
     double beat_ = 0;  // of the song
     double last_time_ = 0;
 };

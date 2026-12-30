@@ -3,7 +3,7 @@
 A piano with keys that move, and a plugin that gives it sound: a key that goes down plays its note, whatever pushes it. It can also play a
 song on its own, as a player piano.
 
-![The piano on a table, with the first key down](piano.jpg)
+![The piano on a table, with some keys down](piano.jpg)
 
 [Build the plugins](../README.md#build), and listen to it:
 
@@ -35,16 +35,18 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `pedal` | The notes go on when their keys go up |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
 | `song` | `none` or `ode_to_joy`. The plugin pushes the keys, so they move as if somebody played |
-| `tempo` | Of the song, in beats per minute |
+| `tempo` | Of the song, in beats per minute. *Ode to Joy* takes 1 min 40 s at 110 |
 
 ## The model
 
-[piano.xml](piano.xml) does not need the plugin: it opens in any program with MuJoCo, without sound. It has 25 keys, from C3 to C5, and a script writes it.
-For a whole piano:
+[piano.xml](piano.xml) does not need the plugin: it opens in any program with MuJoCo, without sound. It has 88 keys, from A0 to C8, and a script writes it.
+For a smaller one, e.g., with two octaves:
 
 ```bash
-python3 piano/make_piano.py --first 21 --keys 88
+python3 piano/make_piano.py --first 48 --keys 25
 ```
+
+The songs then lose the notes that it does not have.
 
 The plugin works with any model that has joints named `key_<MIDI number>`, also with a prefix, that go from 0 to 0.05 rad. For the songs, their bodies must
 have the same name, and turn about their x axis. `key_60` is the middle C.
@@ -57,6 +59,10 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
   play many times.
 - **Each note** is the sum of some sines, whose frequencies and durations make it sound as one instrument or another. There are no recordings of a piano, so
   it sounds as a simple one.
-- **A song** is a list of notes for each hand. The plugin pushes the keys with `set_external_wrench()`, and the rest is the same as if a finger did it.
+- **A song** is a list of notes, each with its key, its time and its strength. The plugin pushes the keys with `set_external_wrench()`, and the rest is the
+  same as if a finger did it.
+
+The songs are in [songs.h](songs.h). *Ode to Joy* is an arrangement for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then
+in octaves with full chords. To add another song, write a function that returns its notes, add its name in `songs()`, and in the choices of the setting `song`.
 
 A replay of a recording is silent, since `before_step()` is not called.

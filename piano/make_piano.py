@@ -3,8 +3,8 @@
 # Copyright (C) 2026 Juan Jose Quiroz Omana, https://github.com/juanjqo/mujoco_stage_plugins
 """Writes piano.xml, a piano with keys that move:
 
-    python3 make_piano.py                        # from C3 to C5: 25 keys
-    python3 make_piano.py --first 21 --keys 88   # a whole piano
+    python3 make_piano.py                        # a whole piano, from A0 to C8: 88 keys
+    python3 make_piano.py --first 48 --keys 25   # two octaves, from C3 to C5
 """
 import argparse
 from pathlib import Path
@@ -31,8 +31,8 @@ def box(low, high, material, extra=""):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--first", type=int, default=48, help="MIDI number of the first note: 60 is the middle C")
-    parser.add_argument("--keys", type=int, default=25)
+    parser.add_argument("--first", type=int, default=21, help="MIDI number of the first note: 60 is the middle C")
+    parser.add_argument("--keys", type=int, default=88)
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("piano.xml"))
     options = parser.parse_args()
     notes = range(options.first, options.first + options.keys)

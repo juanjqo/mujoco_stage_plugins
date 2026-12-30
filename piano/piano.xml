@@ -1,4 +1,4 @@
-<!-- A piano with 25 keys. Each one is a body and a joint, key_<MIDI number>: key_60 is the middle C. A joint goes from 0 to 0.05 rad (pressed) -->
+<!-- A piano with 88 keys. Each one is a body and a joint, key_<MIDI number>: key_60 is the middle C. A joint goes from 0 to 0.05 rad (pressed) -->
 <!-- Written by make_piano.py. SPDX-License-Identifier: LGPL-3.0-or-later. Copyright (C) 2026 Juan Jose Quiroz Omana, https://github.com/juanjqo/mujoco_stage_plugins -->
 <mujoco model="piano">
   <compiler angle="radian"/>
@@ -21,150 +21,502 @@
 
   <worldbody>
     <body name="piano">
-      <geom pos="0 -0.035 0.015" size="0.20225 0.125 0.015" material="case"/>
-      <geom pos="0 0.045 0.07" size="0.20225 0.045 0.04" material="case"/>
-      <geom pos="-0.18975 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
-      <geom pos="0.18975 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
-      <geom pos="0 -0.001 0.074" size="0.17725 0.001 0.008" material="felt"/>
-      <body name="key_48" pos="-0.1645 0.05 0.055" childclass="key" gravcomp="1">
+      <geom pos="0 -0.035 0.015" size="0.637 0.125 0.015" material="case"/>
+      <geom pos="0 0.045 0.07" size="0.637 0.045 0.04" material="case"/>
+      <geom pos="-0.6245 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
+      <geom pos="0.6245 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
+      <geom pos="0 -0.001 0.074" size="0.612 0.001 0.008" material="felt"/>
+      <body name="key_21" pos="-0.59925 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_21"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_22" pos="-0.5875 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_22"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_23" pos="-0.57575 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_23"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_24" pos="-0.55225 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_24"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_25" pos="-0.5405 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_25"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_26" pos="-0.52875 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_26"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_27" pos="-0.517 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_27"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_28" pos="-0.50525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_28"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_29" pos="-0.48175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_29"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_30" pos="-0.47 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_30"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_31" pos="-0.45825 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_31"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_32" pos="-0.4465 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_32"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_33" pos="-0.43475 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_33"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_34" pos="-0.423 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_34"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_35" pos="-0.41125 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_35"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_36" pos="-0.38775 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_36"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_37" pos="-0.376 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_37"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_38" pos="-0.36425 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_38"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_39" pos="-0.3525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_39"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_40" pos="-0.34075 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_40"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_41" pos="-0.31725 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_41"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_42" pos="-0.3055 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_42"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_43" pos="-0.29375 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_43"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_44" pos="-0.282 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_44"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_45" pos="-0.27025 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_45"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_46" pos="-0.2585 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_46"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_47" pos="-0.24675 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_47"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_48" pos="-0.22325 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_48"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_49" pos="-0.15275 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_49" pos="-0.2115 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_49"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_50" pos="-0.141 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_50" pos="-0.19975 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_50"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_51" pos="-0.12925 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_51" pos="-0.188 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_51"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_52" pos="-0.1175 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_52" pos="-0.17625 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_52"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_53" pos="-0.094 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_53" pos="-0.15275 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_53"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_54" pos="-0.08225 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_54" pos="-0.141 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_54"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_55" pos="-0.0705 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_55" pos="-0.12925 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_55"/>
-        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
-        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
-        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
-      </body>
-      <body name="key_56" pos="-0.05875 0.05 0.055" childclass="key" gravcomp="1">
-        <joint name="key_56"/>
-        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
-        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
-      </body>
-      <body name="key_57" pos="-0.047 0.05 0.055" childclass="key" gravcomp="1">
-        <joint name="key_57"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_58" pos="-0.03525 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_56" pos="-0.1175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_56"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_57" pos="-0.10575 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_57"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_58" pos="-0.094 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_58"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_59" pos="-0.0235 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_59" pos="-0.08225 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_59"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_60" pos="-0 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_60" pos="-0.05875 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_60"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_61" pos="0.01175 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_61" pos="-0.047 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_61"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_62" pos="0.0235 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_62" pos="-0.03525 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_62"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
-        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_63" pos="0.03525 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_63" pos="-0.0235 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_63"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_64" pos="0.047 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_64" pos="-0.01175 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_64"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_65" pos="0.0705 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_65" pos="0.01175 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_65"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_66" pos="0.08225 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_66" pos="0.0235 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_66"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_67" pos="0.094 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_67" pos="0.03525 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_67"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_68" pos="0.10575 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_68" pos="0.047 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_68"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_69" pos="0.1175 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_69" pos="0.05875 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_69"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
-        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_70" pos="0.12925 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_70" pos="0.0705 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_70"/>
         <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
       </body>
-      <body name="key_71" pos="0.141 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_71" pos="0.08225 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_71"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
         <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
       </body>
-      <body name="key_72" pos="0.1645 0.05 0.055" childclass="key" gravcomp="1">
+      <body name="key_72" pos="0.10575 0.05 0.055" childclass="key" gravcomp="1">
         <joint name="key_72"/>
         <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
         <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
-        <geom pos="-0 -0.073 0" size="0.01125 0.073 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_73" pos="0.1175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_73"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_74" pos="0.12925 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_74"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_75" pos="0.141 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_75"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_76" pos="0.15275 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_76"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_77" pos="0.17625 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_77"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_78" pos="0.188 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_78"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_79" pos="0.19975 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_79"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_80" pos="0.2115 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_80"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_81" pos="0.22325 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_81"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_82" pos="0.235 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_82"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_83" pos="0.24675 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_83"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_84" pos="0.27025 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_84"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_85" pos="0.282 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_85"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_86" pos="0.29375 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_86"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_87" pos="0.3055 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_87"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_88" pos="0.31725 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_88"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_89" pos="0.34075 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_89"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_90" pos="0.3525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_90"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_91" pos="0.36425 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_91"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_92" pos="0.376 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_92"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_93" pos="0.38775 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_93"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_94" pos="0.3995 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_94"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_95" pos="0.41125 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_95"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_96" pos="0.43475 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_96"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_97" pos="0.4465 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_97"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_98" pos="0.45825 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_98"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_99" pos="0.47 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_99"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_100" pos="0.48175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_100"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_101" pos="0.50525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_101"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_102" pos="0.517 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_102"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_103" pos="0.52875 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_103"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_104" pos="0.5405 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_104"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_105" pos="0.55225 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_105"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_106" pos="0.564 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_106"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_107" pos="0.57575 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_107"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_108" pos="0.59925 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_108"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.01125 0.073 0.01" material="white_key"/>
       </body>
     </body>
   </worldbody>

@@ -25,12 +25,15 @@ int main()
 {
     SceneBuilder scene;
     scene.add_floor();
-    scene.add_box("table", 1 + 0.5*E_*(0.35*k_), {0.35, 0.25, 0.35}, SceneBuilder::BODY::FIXED, {0.55, 0.38, 0.22, 1.0});
+    scene.add_box("table", 1 + 0.5*E_*(0.35*k_), {0.75, 0.25, 0.35}, SceneBuilder::BODY::FIXED, {0.55, 0.38, 0.22, 1.0});
     scene.add_model_from_file(PIANO_MODEL, "piano_", 1 + 0.5*E_*(0.7*k_));
 
     Simulator sim(Simulator::DISPLAY::WINDOW, "Piano");
     sim.load_model(scene.build());
-    sim.set_camera_view({0.72*k_, 0.75, 90, -40});
+    sim.set_camera_view({0.72*k_, 1.95, 90, -40});
+    using PANEL = Simulator::PANEL;
+    for (const PANEL& panel : {PANEL::SCENE, PANEL::JOINTS, PANEL::SENSORS, PANEL::VISUALIZATION, PANEL::MESSAGES})
+        sim.set_panel_visible(panel, false);  // more room for the piano
     try
     {
         sim.load_plugin("piano", PIANO_PLUGIN);
