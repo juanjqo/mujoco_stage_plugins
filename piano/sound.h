@@ -76,7 +76,7 @@ inline double variation(const int& note, const int& i)
  * @param loudness From 0 to 1
  *
  * - The strings are stiff, so the partials are higher than 2, 3, 4... times the frequency of the note.
- * - The hammer hits them at 1/8 of their length, so the partials 8, 16... are missing. The harder it hits, the more high partials.
+ * - The hammer hits them at 1/8 of their length, so the partials 8, 16... are weaker. The harder it hits, the more high partials.
  * - The wood does not move much with the lowest frequencies: a low note is heard by its other partials.
  * - A note has two or three strings, which are not equally tuned. At first they move together, and the sound fades fast. Then they do
  *   not, and what remains lasts long. Here each partial has a wave for each of these two parts.
@@ -98,7 +98,7 @@ inline std::vector<Wave> piano_waves(const int& note, const double& loudness)
         if (frequency > 12000)
             break;
         const double wood = frequency * frequency / (frequency * frequency + 85 * 85);
-        const double amplitude = (std::abs(std::sin(PI * n / 8.0)) + 0.04) / std::pow(n, 0.9) * std::exp(-frequency / brightness) * wood *
+        const double amplitude = (0.6 + 0.4 * std::abs(std::sin(PI * n / 8.0))) / std::pow(n, 0.9) * std::exp(-frequency / brightness) * wood *
                                  (1 + 0.25 * variation(note, n));
         if (n > 1 && amplitude < 1e-4 * std::sqrt(energy))
             continue;
@@ -115,7 +115,7 @@ inline std::vector<Wave> piano_waves(const int& note, const double& loudness)
         add(frequency * std::pow(2, cents / 1200), decay, amplitude * rest, side + 0.4 * variation(note, 400 + n));
     }
     // The same level for all the keys, but the highest ones are softer
-    const double level = 0.75 * std::pow(loudness, 1.05) * std::min(1.0, std::pow(2, -0.35 * (octaves - 1))) / std::sqrt(std::max(energy, 1e-12));
+    const double level = 0.55 * std::pow(loudness, 1.05) * std::min(1.0, std::pow(2, -0.35 * (octaves - 1))) / std::sqrt(std::max(energy, 1e-12));
     for (Wave& wave : waves)
     {
         wave.left *= level;
@@ -219,6 +219,7 @@ public:
         Voice voice;
         voice.note = note;
         voice.is_held = true;
+        voice.level = 1;  // until it is measured. With 0, the next note of the same chord would replace it
         std::vector<Wave> waves;
         const bool is_piano = instrument.partials.empty();
         // The dampers of the low strings are slower, and the highest strings have none
@@ -226,7 +227,7 @@ public:
         if (is_piano)
         {
             waves = piano_waves(note, loudness);
-            voice.knock = static_cast<float>(0.05 * std::pow(loudness, 1.3));
+            voice.knock = static_cast<float>(0.037 * std::pow(loudness, 1.3));
             voice.knock_decay = static_cast<float>(std::exp(-1 / (0.012 * SAMPLE_RATE)));
             voice.knock_softness = static_cast<float>(1 - std::exp(-2 * PI * (500 + 1800 * loudness) / SAMPLE_RATE));
             voice.room = 1;
@@ -363,7 +364,7 @@ private:
         }
         for (std::size_t i = 0; i < count; i++)
         {
-            const float strings = 0.7f * strings_.next(room_left[i] + room_right[i], has_pedal_);
+            const float strings = 0.1f * strings_.next(room_left[i] + room_right[i], has_pedal_);
             float l = left[i] + strings, r = right[i] + strings;
             room_.add(0.3f * (room_left[i] + strings), 0.3f * (room_right[i] + strings), l, r);
             output[2 * i] = std::tanh(volume_ * l);  // from -1 to 1, also with many at once
