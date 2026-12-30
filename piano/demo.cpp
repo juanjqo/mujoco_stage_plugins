@@ -9,6 +9,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
  * A piano on a table, which plays a song on its own: that of the argument, or Ode to Joy.
  *
  *   piano_demo rondo_alla_turca
+ *   piano_demo canon_in_d
  *   piano_demo file.mid
  */
 
