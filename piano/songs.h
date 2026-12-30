@@ -25,6 +25,7 @@ struct Note
 
 struct Song
 {
+    std::string credits;  // its title and its author, which Cappy says when it starts
     std::vector<Note> notes;
     double beats = 0;       // until it starts again
     double pedal_from = 0;  // the beat from which it uses the pedal, changing it every two beats
@@ -65,6 +66,7 @@ inline Song ode_to_joy()
     const Chords chords_b = {A_MAJOR, D_MAJOR, A_MAJOR, B_MINOR, A_MAJOR, F_MAJOR, B_MINOR, A_MAJOR};
 
     Song song;
+    song.credits = "Ode to Joy, by Ludwig van Beethoven (1824)";
     auto add = [&](const int& key, const double& start, const double& beats, const double& strength) {
         song.notes.push_back({key, start, beats, strength});
     };

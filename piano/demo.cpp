@@ -34,6 +34,7 @@ int main()
     using PANEL = Simulator::PANEL;
     for (const PANEL& panel : {PANEL::SCENE, PANEL::JOINTS, PANEL::SENSORS, PANEL::VISUALIZATION, PANEL::MESSAGES})
         sim.set_panel_visible(panel, false);  // more room for the piano
+    sim.set_panel_visible(PANEL::ASSISTANT, true);  // it says what the song is
     try
     {
         sim.load_plugin("piano", PIANO_PLUGIN);

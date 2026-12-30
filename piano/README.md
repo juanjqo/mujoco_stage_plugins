@@ -63,6 +63,7 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
   same as if a finger did it.
 
 The songs are in [songs.h](songs.h). *Ode to Joy* is an arrangement for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then
-in octaves with full chords. To add another song, write a function that returns its notes, add its name in `songs()`, and in the choices of the setting `song`.
+in octaves with full chords. Cappy says the title and the author of a song
+when it starts, and they stay in the **Messages** panel. To add another song, write a function that returns its notes, add its name in `songs()`, and in the choices of the setting `song`.
 
 A replay of a recording is silent, since `before_step()` is not called.

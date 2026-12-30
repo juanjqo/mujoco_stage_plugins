@@ -328,6 +328,8 @@ private:
         {
             song_ = name;
             beat_ = 0;
+            if (const std::string& credits = songs_.at(name).credits; !credits.empty())  // the Cappy with a wig
+                sim.show_assistant_message(credits, Simulator::MESSAGE::INFO, Simulator::CAPPY::NEWTON);
         }
         const Song& song = songs_.at(name);
         const double tempo = get_setting("tempo").as_double() / 60;  // beats per second
