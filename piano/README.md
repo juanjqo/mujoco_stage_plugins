@@ -14,7 +14,7 @@ song on its own, as a player piano.
 ## Play it
 
 **In the editor**: open `piano/piano.xml`, or add it to a scene, and load `build/piano/libpiano.so` with **Plugins > Load plugin...** Start the
-simulation, click a key, and drag down with Ctrl and the left button. Or choose a song in the **Plugins** panel.
+simulation (Space), and click the keys. Or choose a song in the **Plugins** panel.
 
 **With a robot**: there is nothing to connect. A key needs 0.3 N at its front to start moving, and 0.55 N to reach the bottom, 10 mm below. As in a
 real piano, the faster it goes down, the louder it sounds.
@@ -33,6 +33,7 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `volume` | From 0 to 1 |
 | `instrument` | `piano`, `music_box` or `organ` |
 | `pedal` | The notes go on when their keys go up |
+| `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
 | `song` | `none` or `ode_to_joy`. The plugin pushes the keys, so they move as if somebody played |
 | `tempo` | Of the song, in beats per minute |
 

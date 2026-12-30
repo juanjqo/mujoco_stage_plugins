@@ -226,6 +226,7 @@ public:
         add_number_setting("volume", 0.5, 0, 1);
         add_choice_setting("instrument", "piano", {"piano", "music_box", "organ"});
         add_setting("pedal", false, "The notes go on when their keys go up");
+        add_setting("click", true, "A click on a key plays it, instead of selecting it");
         add_choice_setting("song", "none", {"none", "ode_to_joy"}, "The piano plays it on its own, again and again");
         add_number_setting("tempo", 110.0, 40, 200, "Of the song, in beats per minute");
     }
@@ -240,6 +241,7 @@ public:
     void stop(Simulator& sim) override
     {
         speaker_.reset();
+        clicks_.clear();
         push(sim, {});
     }
 
@@ -249,17 +251,48 @@ public:
         find_keys(sim);
     }
 
+    // The keys that are clicked, which the window selects. before_step() pushes them
+    void update(Simulator& sim) override
+    {
+        const std::string body = sim.get_selected_body();
+        const bool is_new = body != selected_;
+        selected_ = body;
+        if (!get_setting("click").as_bool() || std::find(names_.begin(), names_.end(), body) == names_.end())
+            return;
+        if (!sim.is_simulation_running())
+        {
+            if (is_new)
+                sim.show_assistant_message("Start the simulation to play the piano: press Space.");
+            return;
+        }
+        {
+            const std::lock_guard<std::mutex> lock(clicked_mutex_);
+            clicked_.push_back(body);
+        }
+        sim.select("");  // so that the same key can be clicked again
+        selected_.clear();
+    }
+
     bool has_before_step() const override { return true; }
 
     void before_step(Simulator& sim) override
     {
         const double time = sim.get_simulation_time();
         if (time < last_time_)  // the simulation was reset
+        {
             beat_ = 0;
+            clicks_.clear();
+        }
         const double elapsed = std::max(0.0, time - last_time_);
         last_time_ = time;
         if (keys_.empty())
             return;
+        {
+            const std::lock_guard<std::mutex> lock(clicked_mutex_);
+            for (const std::string& name : clicked_)
+                clicks_[name] = time + CLICK_DURATION;
+            clicked_.clear();
+        }
         speaker_->set_options(get_setting("volume").as_double(), get_setting("pedal").as_bool());
         play_song(sim, elapsed);
 
@@ -292,6 +325,7 @@ private:
     // The keys go from 0 to 0.05 rad (see piano.xml). A note starts at DOWN and ends at UP: with only one limit, a key that trembles
     // there would play many
     static constexpr double DOWN = 0.03, UP = 0.02;
+    static constexpr double CLICK_DURATION = 0.4;  // s
     static constexpr double FASTEST = 3.5;  // rad/s, for the loudest note
 
     // The joints key_<MIDI number>, also with a prefix: that of the piano in the scene
@@ -340,16 +374,20 @@ private:
         push(sim, notes);
     }
 
-    // Turns down the keys of these notes, and stops pushing the others
+    // Turns down the keys of these notes and those that were clicked, and stops pushing the others
     void push(Simulator& sim, const std::map<int, double>& notes)
     {
         std::set<std::string> pushed;
         for (std::size_t i = 0; i < keys_.size(); i++)
         {
             const auto note = notes.find(keys_[i].note);
-            if (note != notes.end())
+            const auto click = clicks_.find(names_[i]);
+            double torque = note != notes.end() ? note->second : 0;
+            if (click != clicks_.end() && last_time_ < click->second)
+                torque = 0.25;
+            if (torque > 0)
             {
-                sim.set_external_wrench(names_[i], DQ_robotics::E_ * (note->second * DQ_robotics::i_));  // each body has the name of its joint
+                sim.set_external_wrench(names_[i], DQ_robotics::E_ * (torque * DQ_robotics::i_));  // each body has the name of its joint
                 pushed.insert(names_[i]);
             }
             else if (pushed_.count(names_[i]) > 0)
@@ -362,6 +400,10 @@ private:
     std::vector<std::string> names_;  // of the joints
     std::vector<Key> keys_;           // the same ones
     std::set<std::string> pushed_;
+    std::string selected_;  // the body, in the window
+    std::mutex clicked_mutex_;
+    std::vector<std::string> clicked_;      // from update() to before_step(), which are in different threads
+    std::map<std::string, double> clicks_;  // the time until which each key is pushed
     std::string song_;
     double beat_ = 0;  // of the song
     double last_time_ = 0;
