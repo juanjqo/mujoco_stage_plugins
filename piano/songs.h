@@ -15,6 +15,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <utility>
 #include <vector>
 #include "canon_in_d.h"
+#include "fur_elise.h"
 #include "ninth_symphony.h"
 #include "rondo_alla_turca.h"
 #include "song.h"
@@ -200,6 +201,49 @@ inline Song rondo()
     return song;
 }
 
+/**
+ * Für Elise (WoO 59) of Beethoven, in A minor. The notes, their repetitions and the pedal are those of the score. See make_fur_elise.py.
+ * How strong they are, and the small changes of speed, are of this version: the score only asks for a very soft beginning.
+ */
+inline Song fur_elise()
+{
+    using namespace fur_elise_score;
+    constexpr double END = BEATS + 2.5;
+    using Curve = std::vector<std::pair<double, double>>;  // beats of the score and values
+    const Curve strengths = {{0, 0.38}, {24, 0.38}, {26, 0.5}, {31, 0.42}, {33, 0.36}, {45, 0.38}, {47, 0.5}, {52, 0.42}, {54, 0.36}, {66, 0.36},
+                             {66.5, 0.5}, {76, 0.6}, {84, 0.6}, {87, 0.4}, {90, 0.36}, {101, 0.38}, {103, 0.5}, {108, 0.42}, {110, 0.36},
+                             {120, 0.42}, {132, 0.72}, {144, 0.6}, {146.5, 0.45}, {147.5, 0.35}, {151.5, 0.6}, {155, 0.36}, {167, 0.38},
+                             {169, 0.5}, {174, 0.42}, {176, 0.36}, {END, 0.3}};
+    const Curve speeds = {{0, 1}, {84, 1}, {88, 0.85}, {90, 0.92}, {92, 1}, {144, 1}, {147, 0.88}, {147.5, 1}, {151.5, 1.08},
+                          {155, 0.78}, {157, 1}, {182, 1}, {187, 0.72}, {END, 0.72}};
+    auto strength_at = [&strengths](const double& beat) {
+        std::size_t i = 1;
+        while (i + 1 < strengths.size() && strengths[i].first < beat)
+            i++;
+        const auto& [from, before] = strengths[i - 1];
+        const auto& [to, after] = strengths[i];
+        return before + (after - before) * (beat - from) / (to - from);
+    };
+    Song song;
+    song.credits = "Für Elise, by Ludwig van Beethoven (1810)";
+    song.tempo = 72;
+    for (const auto& [key, start, beats, part] : NOTES)
+    {
+        const double from = played(start, speeds);
+        const Part who = part == 'M' ? Part::MELODY : part == 'C' ? Part::CHORDS : Part::BASS;
+        song.notes.push_back({key, from, played(start + beats, speeds) - from, strength_at(start) * (part == 'M' ? 1 : 0.72), who});
+    }
+    song.pedal_from = NO_PEDAL;
+    for (const auto& [from, to] : PEDALS)
+        song.pedals.emplace_back(played(from, speeds), played(to, speeds));
+    song.beats = played(END, speeds);
+    song.signatures = {{0, 0}};
+    song.bars = {{0.5, 1.5}};  // the first two notes are before the first bar
+    for (double beat = 0; beat <= END; beat += 0.25)
+        song.score_beats.emplace_back(played(beat, speeds), beat);
+    return song;
+}
+
 /// The songs, by the names that the setting has
 inline std::map<std::string, std::shared_ptr<const Song>> songs()
 {
@@ -208,6 +252,7 @@ inline std::map<std::string, std::shared_ptr<const Song>> songs()
     result["ode_to_joy"] = std::make_shared<Song>(prepare(ode_to_joy()));
     result["rondo_alla_turca"] = std::make_shared<Song>(prepare(rondo()));
     result["canon_in_d"] = std::make_shared<Song>(prepare(canon_in_d()));
+    result["fur_elise"] = std::make_shared<Song>(prepare(fur_elise()));
     result["ninth_symphony"] = std::make_shared<Song>(prepare(ninth_symphony()));
     return result;
 }

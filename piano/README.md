@@ -39,7 +39,7 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `score` | A screen shows the score of the song, which passes from right to left. Its notes light up when they sound, with the colors of the bars |
 | `colors` | The keys that are down have the color of who plays them: orange for the melody, green for the chords, blue for the bass, and purple for a click, a hand or a robot |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
-| `song` | `none`, `ode_to_joy`, `rondo_alla_turca`, `canon_in_d`, `ninth_symphony` or `midi_file`. The plugin pushes the keys, so they move as if somebody played |
+| `song` | `none`, `ode_to_joy`, `rondo_alla_turca`, `canon_in_d`, `ninth_symphony`, `fur_elise` or `midi_file`. The plugin pushes the keys, so they move as if somebody played |
 | `midi_file` | The path of the MIDI file (`.mid`) that it plays, if `song` is `midi_file`. Its button opens the file explorer. If you write it, it can start with `~/` |
 | `speed` | Of the song: 1 is its own one, with which *Ode to Joy* takes 1 min 40 s, the *Rondo*, 3 min 23 s, and the *Canon*, 2 min 40 s |
 
@@ -87,6 +87,8 @@ They are in [songs.h](songs.h):
   whole chorus sings the Ode to Joy while the strings run, and then come the last bars of the symphony. The chorus and
   the strings are those of the [score](https://commons.wikimedia.org/wiki/File:Beethoven_op125,4_score_modern.pdf), which is in the public domain. The other
   instruments are simpler, and the bar that joins both parts is new.
+- *Für Elise*, by Beethoven, has the 1041 notes of the score, with its repetitions and its pedal. [make_fur_elise.py](make_fur_elise.py) took them from that of the
+  Mutopia project, which Stelios Samelis typeset and put in the public domain.
 
 Cappy says the title and the author of a song when it starts, and they stay in the **Messages** panel.
 
