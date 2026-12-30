@@ -444,7 +444,7 @@ inline std::vector<Ink> write(const Song& song)
             write_stems(pen, {&group}, middle, direction_of(group, filled));
         auto unit_of = [&song](const Group& group) {  // those of the same beat are joined, or of the same bar, if it is short
             const auto [count_from, bar_beats] = song.bar_at(group.beat);
-            const double unit = bar_beats == 1.5 ? 1.5 : 1;
+            const double unit = value_at(song.groups, group.beat, bar_beats == 1.5 ? 1.5 : 1.0);
             return std::pair(count_from, std::floor((group.beat - count_from + 0.04) / unit));
         };
         for (std::size_t n = 0; n < filled.size();)

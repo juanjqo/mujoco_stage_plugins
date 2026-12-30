@@ -15,6 +15,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <utility>
 #include <vector>
 #include "canon_in_d.h"
+#include "ninth_symphony.h"
 #include "rondo_alla_turca.h"
 #include "song.h"
 
@@ -207,5 +208,6 @@ inline std::map<std::string, std::shared_ptr<const Song>> songs()
     result["ode_to_joy"] = std::make_shared<Song>(prepare(ode_to_joy()));
     result["rondo_alla_turca"] = std::make_shared<Song>(prepare(rondo()));
     result["canon_in_d"] = std::make_shared<Song>(prepare(canon_in_d()));
+    result["ninth_symphony"] = std::make_shared<Song>(prepare(ninth_symphony()));
     return result;
 }

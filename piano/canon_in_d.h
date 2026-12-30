@@ -51,44 +51,6 @@ inline std::vector<int> inside(const Chord& chord, const int& low, const int& hi
                 keys.push_back(key);
     return keys;
 }
-
-/// Two hands can play the same key: it sounds once, with the strongest one, and it goes up before it is played again
-inline std::vector<Note> without_overlaps(const std::vector<Note>& notes)
-{
-    std::map<std::pair<int, double>, Note> by_key;  // in the order of each key
-    for (const Note& note : notes)
-    {
-        const auto [it, is_new] = by_key.insert({{note.key, note.start}, note});
-        if (is_new)
-            continue;
-        const double beats = std::max(it->second.beats, note.beats);
-        if (note.strength > it->second.strength)
-            it->second = note;
-        it->second.beats = beats;
-    }
-    std::vector<Note> result;
-    for (const auto& [place, note] : by_key)
-    {
-        if (!result.empty() && result.back().key == note.key)
-            result.back().beats = std::min(result.back().beats, note.start - result.back().start);
-        result.push_back(note);
-    }
-    return result;
-}
-
-/// The beat of the song in which a beat of the score sounds, with the changes of speed: pairs of beat and speed, 1 is that of the song
-inline double played(const double& beat, const std::vector<std::pair<double, double>>& speeds)
-{
-    double result = 0;
-    for (std::size_t i = 0; i + 1 < speeds.size() && beat > speeds[i].first; i++)
-    {
-        const auto& [from, before] = speeds[i];
-        const auto& [to, after] = speeds[i + 1];
-        const double end = std::min(beat, to), speed = before + (after - before) * (end - from) / (to - from);
-        result += std::abs(speed - before) < 1e-9 ? (end - from) / before : (end - from) * std::log(speed / before) / (speed - before);
-    }
-    return result;
-}
 }  // namespace canon
 
 /**

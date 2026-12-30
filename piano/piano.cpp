@@ -210,7 +210,7 @@ public:
         add_setting("score", true, "A screen shows the score of the song");
         add_setting("colors", true, "The keys that are down have the color of who plays them");
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
-        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "canon_in_d", "midi_file"},
+        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "canon_in_d", "ninth_symphony", "midi_file"},
                            "The piano plays it on its own, again and again");
         add_file_setting("midi_file", "", {".mid", ".midi"}, "What it plays, if song is midi_file");
         add_number_setting("speed", 1.0, 0.25, 2, "Of the song");
