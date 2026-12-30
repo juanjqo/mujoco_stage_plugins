@@ -10,6 +10,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #pragma once
 #include <array>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -193,7 +194,11 @@ inline Song rondo()
 }
 
 /// The songs, by the names that the setting has
-inline std::map<std::string, Song> songs()
+inline std::map<std::string, std::shared_ptr<const Song>> songs()
 {
-    return {{"none", {}}, {"ode_to_joy", ode_to_joy()}, {"rondo_alla_turca", rondo()}};
+    std::map<std::string, std::shared_ptr<const Song>> result;
+    result["none"] = std::make_shared<Song>();
+    result["ode_to_joy"] = std::make_shared<Song>(prepare(ode_to_joy()));
+    result["rondo_alla_turca"] = std::make_shared<Song>(prepare(rondo()));
+    return result;
 }

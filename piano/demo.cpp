@@ -9,6 +9,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
  * A piano on a table, which plays a song on its own: that of the argument, or Ode to Joy.
  *
  *   piano_demo rondo_alla_turca
+ *   piano_demo file.mid
  */
 
 #include <chrono>
@@ -40,7 +41,11 @@ int main(int argc, char** argv)
     try
     {
         sim.load_plugin("piano", PIANO_PLUGIN);
-        sim.set_plugin_setting("piano", "song", std::string(argc > 1 ? argv[1] : "ode_to_joy"));
+        const std::string song = argc > 1 ? argv[1] : "ode_to_joy";
+        const bool is_file = song.find('.') != std::string::npos;
+        if (is_file)
+            sim.set_plugin_setting("piano", "midi_file", song);
+        sim.set_plugin_setting("piano", "song", is_file ? std::string("midi_file") : song);
     }
     catch (const std::exception& e)
     {

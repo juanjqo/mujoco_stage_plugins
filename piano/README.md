@@ -10,6 +10,7 @@ song on its own, as a player piano, with its notes falling on the keys.
 ```bash
 ./build/piano/piano_demo
 ./build/piano/piano_demo rondo_alla_turca
+./build/piano/piano_demo song.mid  # any MIDI file
 ```
 
 ## Play it
@@ -37,7 +38,8 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `bars` | The notes of the song fall on the keys, and each one touches its key when it sounds. The longer the bar, the longer the note |
 | `colors` | The keys that are down have the color of who plays them: orange for the melody, green for the chords, blue for the bass, and purple for a click, a hand or a robot |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
-| `song` | `none`, `ode_to_joy` or `rondo_alla_turca`. The plugin pushes the keys, so they move as if somebody played |
+| `song` | `none`, `ode_to_joy`, `rondo_alla_turca` or `midi_file`. The plugin pushes the keys, so they move as if somebody played |
+| `midi_file` | The path of the MIDI file (`.mid`) that it plays, if `song` is `midi_file`. It can start with `~/` |
 | `speed` | Of the song: 1 is its own one, with which *Ode to Joy* takes 1 min 40 s, and the *Rondo*, 3 min 23 s |
 
 ## The model
@@ -79,6 +81,27 @@ They are in [songs.h](songs.h):
 
 Cappy says the title and the author of a song when it starts, and they stay in the **Messages** panel.
 
-To add another song, write a function that returns its notes, and add its name in `songs()` and in the choices of the setting `song`.
+### MIDI files
+
+To play any other song, choose `midi_file` in `song`, and write the path of a `.mid` in `midi_file`. In a program:
+
+```cpp
+sim.set_plugin_setting("piano", "midi_file", std::string("fur_elise.mid"));
+sim.set_plugin_setting("piano", "song", std::string("midi_file"));
+```
+
+- It uses the notes, their strength, the tempo and the pedal of the file. It leaves out the drums, and all the instruments sound as the piano.
+- The colors are those of the tracks: the highest one is the melody, the lowest one is the bass, and the others are the chords. If there is only one track, its notes
+  are of the melody from the middle C up, and of the bass below it.
+- After changing the content of the file, choose another song and then `midi_file` again.
+
+The [Mutopia project](https://www.mutopiaproject.org) has many that are free to use. Most of the music of the last decades has copyright: you need permission to
+share its files, or a video in which the piano plays them. That is why git ignores the `.mid` files of this repository.
+
+The reader is [midi.h](midi.h), which needs no library.
+
+### In the code
+
+To add a song to the plugin, write a function that returns its notes, and add its name in `songs()` and in the choices of the setting `song`.
 
 A replay of a recording is silent, since `before_step()` is not called, but it has the bars and the colors.

@@ -25,6 +25,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <mujoco_stage/Plugin.h>
 #include <mujoco_stage/Simulator.h>
 #include "drawing.h"
+#include "midi.h"
 #include "miniaudio.h"
 #include "songs.h"
 
@@ -207,7 +208,9 @@ public:
         add_setting("bars", true, "The notes of the song fall on the keys");
         add_setting("colors", true, "The keys that are down have the color of who plays them");
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
-        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca"}, "The piano plays it on its own, again and again");
+        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "midi_file"},
+                           "The piano plays it on its own, again and again");
+        add_setting("midi_file", std::string(), "The path of the .mid that it plays, if song is midi_file");
         add_number_setting("speed", 1.0, 0.25, 2, "Of the song");
     }
 
@@ -306,7 +309,7 @@ private:
     struct Shared
     {
         std::vector<std::string> clicked;
-        std::string song;
+        std::shared_ptr<const Song> song;
         double beat = 0;
         std::vector<Part> parts;  // of each key
     };
@@ -347,9 +350,8 @@ private:
         if (now.song != drawn_song_ || !get_setting("bars").as_bool())
             drawing_.clear_bars(sim);
         drawn_song_ = now.song;
-        const auto song = songs_.find(now.song);
-        if (song != songs_.end() && !song->second.notes.empty() && get_setting("bars").as_bool())
-            drawing_.draw_bars(sim, song->second, now.beat);
+        if (now.song && !now.song->notes.empty() && get_setting("bars").as_bool())
+            drawing_.draw_bars(sim, *now.song, now.beat);
     }
 
     // The keys that are clicked, which the window selects. before_step() pushes them
@@ -395,34 +397,69 @@ private:
 
     void play_song(Simulator& sim, const double& elapsed)
     {
-        const std::string name = get_setting("song").as_text();
-        if (name != song_)
+        const std::string name = get_setting("song").as_text(), file = name == "midi_file" ? get_setting("midi_file").as_text() : "";
+        if (!song_ || name != song_name_ || file != midi_file_)
         {
-            song_ = name;
+            song_name_ = name;
+            midi_file_ = file;
+            song_ = name == "midi_file" ? load_midi(sim, file) : songs_.at(name);
             beat_ = -Drawing::LEAD;  // the first bars fall before the first note
-            if (const std::string& credits = songs_.at(name).credits; !credits.empty())  // the Cappy with a wig
+            if (const std::string& credits = song_->credits; !credits.empty())  // the Cappy with a wig
                 sim.show_assistant_message(credits, Simulator::MESSAGE::INFO, Simulator::CAPPY::NEWTON);
         }
-        const Song& song = songs_.at(name);
+        const Song& song = *song_;
         const double tempo = get_setting("speed").as_double() * song.tempo / 60;  // beats per second
         pushes_.clear();
-        for (const Note& note : song.notes)
-        {
+        for_each_note(song, beat_, beat_, [&](const std::size_t& i) {
+            const Note& note = song.notes[i];
             // It goes up a bit before the next one, which can be the same
             const double beats = std::max(0.5 * note.beats, note.beats - KEY_TIME * tempo);
             if (beat_ >= note.start && beat_ < note.start + beats)
             {
                 pushes_[note.key] = {0.1 + 0.3 * note.strength, note.part};
             }
-        }
+        });
         // The pedal goes up for a moment when the chord changes, so that the notes of the previous one end
-        const bool has_pedal = !song.notes.empty() && beat_ >= song.pedal_from && std::fmod(beat_, 2) > KEY_TIME * tempo;
+        const bool has_pedal = (!song.notes.empty() && beat_ >= song.pedal_from && std::fmod(beat_, 2) > KEY_TIME * tempo) ||
+                               std::any_of(song.pedals.begin(), song.pedals.end(),
+                                           [this](const auto& pedal) { return beat_ >= pedal.first && beat_ < pedal.second; });
         speaker_->set_options(get_setting("volume").as_double(), has_pedal || get_setting("pedal").as_bool());
 
         beat_ += elapsed * tempo;
         if (beat_ > song.beats)
             beat_ = -Drawing::LEAD;
         push(sim, pushes_);
+    }
+
+    // The song of a MIDI file, or an empty one, and Cappy says why
+    std::shared_ptr<const Song> load_midi(Simulator& sim, const std::string& file) const
+    {
+        const std::filesystem::path path = midi::path_of(file);
+        if (path.empty())
+        {
+            sim.show_assistant_message("Write the path of a MIDI file (.mid) in the setting midi_file of the piano.");
+            return std::make_shared<Song>();
+        }
+        const std::string name = path.filename().u8string();
+        try
+        {
+            Song song = prepare(midi::load(path));
+            const long lost = std::count_if(song.notes.begin(), song.notes.end(), [this](const Note& note) {
+                return std::none_of(keys_.begin(), keys_.end(), [&note](const Key& key) { return key.note == note.key; });
+            });
+            const long seconds = std::lround(song.beats * 60 / song.tempo);
+            song.credits = name + ": " + std::to_string(song.notes.size()) + " notes, " + std::to_string(seconds / 60) + " min " +
+                           std::to_string(seconds % 60) + " s.";
+            if (lost > 0)
+                song.credits += " This piano does not have the keys of " + std::to_string(lost) + " of them.";
+            return std::make_shared<Song>(std::move(song));
+        }
+        catch (const std::exception& e)
+        {
+            sim.show_assistant_message("The piano cannot play " + name + ": " + e.what() + ".", Simulator::MESSAGE::WARNING,
+                                       Simulator::CAPPY::WARNING);
+            return std::make_shared<Song>();
+        }
     }
 
     // Turns down the keys of these notes and those that were clicked, and stops pushing the others
@@ -455,13 +492,14 @@ private:
     std::mutex shared_mutex_;
     Shared shared_;
     Drawing drawing_;
-    std::string drawn_song_;
+    std::shared_ptr<const Song> drawn_song_;
     bool has_new_keys_ = false;
     bool is_replaying_ = false;
     std::map<int, Push> pushes_;            // the notes of the song that must be down now
     std::map<std::string, double> clicks_;  // the time until which each key is pushed
-    std::string song_;
-    const std::map<std::string, Song> songs_ = songs();
+    const std::map<std::string, std::shared_ptr<const Song>> songs_ = songs();
+    std::shared_ptr<const Song> song_;  // the one that it plays
+    std::string song_name_, midi_file_;
     double beat_ = 0;  // of the song
     double last_time_ = 0;
 };

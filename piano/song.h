@@ -5,10 +5,12 @@ Copyright (C) 2026 Juan Jose Quiroz Omana
 This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_stage_plugins
 */
 
-// What a song is: a list of notes, with no order
+// What a song is: a list of notes
 
 #pragma once
+#include <algorithm>
 #include <string>
+#include <utility>
 #include <vector>
 
 // Who plays a key. Each one has its color
@@ -39,4 +41,25 @@ struct Song
     double beats = 0;       // until it starts again
     double tempo = 110;     // beats per minute
     double pedal_from = 0;  // the beat from which it uses the pedal, changing it every two beats. NO_PEDAL: never
+    std::vector<std::pair<double, double>> pedals;  // or from when to when it is down
+    double longest = 0;                             // the beats of its longest note. See prepare()
 };
+
+/// Puts the notes in order, so that those of a moment are found at once
+inline Song prepare(Song song)
+{
+    std::stable_sort(song.notes.begin(), song.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    for (const Note& note : song.notes)
+        song.longest = std::max(song.longest, note.beats);
+    return song;
+}
+
+/// Calls the function with the index of each note that can sound between these beats, and maybe with that of some others
+template <class Function>
+void for_each_note(const Song& song, const double& from, const double& to, const Function& function)
+{
+    auto is_before = [](const Note& note, const double& beat) { return note.start < beat; };
+    const auto first = std::lower_bound(song.notes.begin(), song.notes.end(), from - song.longest, is_before);
+    for (auto note = first; note != song.notes.end() && note->start <= to; ++note)
+        function(static_cast<std::size_t>(note - song.notes.begin()));
+}

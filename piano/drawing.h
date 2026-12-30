@@ -95,11 +95,10 @@ public:
             }
         }
         move_bars(sim, piano_ * translation(0, 0, -HEIGHT * beat));
-        for (std::size_t n = 0; n < song.notes.size(); n++)
-        {
+        for_each_note(song, beat, beat + LEAD, [&](const std::size_t& n) {
             const Note& note = song.notes[n];
             if (!is_visible(note, beat))
-                continue;
+                return;
             const bool is_black = is_black_key(note.key);
             for (std::size_t i = 0; i < notes_.size(); i++)
             {
@@ -122,7 +121,7 @@ public:
                              translation(key(0), key(1) + BACK - (is_black ? 0.012 : 0.006), key(2) + 0.01 + HEIGHT * note.start + length / 2));
                 bars_[name] = {n, opacity};
             }
-        }
+        });
     }
 
     void clear_bars(Simulator& sim)

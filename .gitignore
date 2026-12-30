@@ -3,3 +3,5 @@ MUJOCO_LOG.TXT
 .qtcreator/
 *.user
 .DS_Store
+*.mid
+*.midi
