@@ -75,7 +75,7 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
 
 They are in [songs.h](songs.h):
 
-- *Ode to Joy*, by Beethoven, is an arrangement for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then in octaves with
+- *Ode to Joy*, by Beethoven, is an arrangement by Claude for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then in octaves with
   full chords.
 - *Rondo alla Turca*, by Mozart, has the 2830 notes of the score, with its repetitions. [make_rondo.py](make_rondo.py) took them from that of the
   [Mutopia project](https://www.mutopiaproject.org), which Rune Zedeler and Chris Sawer typeset and put in the public domain.

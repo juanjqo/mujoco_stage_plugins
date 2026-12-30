@@ -53,7 +53,7 @@ inline Song ode_to_joy()
     const Chords chords_b = {A_MAJOR, D_MAJOR, A_MAJOR, B_MINOR, A_MAJOR, F_MAJOR, B_MINOR, A_MAJOR};
 
     Song song;
-    song.credits = "Ode to Joy, by Ludwig van Beethoven (1824)";
+    song.credits = "Ode to Joy, by Ludwig van Beethoven (1824). Arrangement by Claude";
     auto add = [&](const int& key, const double& start, const double& beats, const double& strength, const Part& part) {
         song.notes.push_back({key, start, beats, strength, part});
     };
