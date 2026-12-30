@@ -1,0 +1,171 @@
+<!-- A piano with 25 keys. Each one is a body and a joint, key_<MIDI number>: key_60 is the middle C. A joint goes from 0 to 0.05 rad (pressed) -->
+<!-- Written by make_piano.py. SPDX-License-Identifier: LGPL-3.0-or-later. Copyright (C) 2026 Juan Jose Quiroz Omana, https://github.com/juanjqo/mujoco_stage_plugins -->
+<mujoco model="piano">
+  <compiler angle="radian"/>
+
+  <default>
+    <!-- The keys do not collide with each other nor with the case, but they do with anything else -->
+    <geom type="box" contype="1" conaffinity="0"/>
+    <default class="key">
+      <!-- The spring holds the key up: 0.3 N at its front to start moving it, and 0.55 N at the bottom -->
+      <joint type="hinge" axis="1 0 0" range="0 0.05" stiffness="1" springref="-0.06" damping="0.02" armature="0.0005" solreflimit="0.005 1"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="case" rgba="0.05 0.05 0.06 1" specular="0.7" shininess="0.8" reflectance="0.05"/>
+    <material name="white_key" rgba="0.95 0.94 0.90 1" specular="0.5" shininess="0.6"/>
+    <material name="black_key" rgba="0.03 0.03 0.03 1" specular="0.6" shininess="0.7"/>
+    <material name="felt" rgba="0.55 0.05 0.08 1" specular="0" shininess="0"/>
+  </asset>
+
+  <worldbody>
+    <body name="piano">
+      <geom pos="0 -0.035 0.015" size="0.20225 0.125 0.015" material="case"/>
+      <geom pos="0 0.045 0.07" size="0.20225 0.045 0.04" material="case"/>
+      <geom pos="-0.18975 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
+      <geom pos="0.18975 -0.08 0.0525" size="0.0125 0.08 0.0225" material="case"/>
+      <geom pos="0 -0.001 0.074" size="0.17725 0.001 0.008" material="felt"/>
+      <body name="key_48" pos="-0.1645 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_48"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_49" pos="-0.15275 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_49"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_50" pos="-0.141 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_50"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_51" pos="-0.12925 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_51"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_52" pos="-0.1175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_52"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_53" pos="-0.094 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_53"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_54" pos="-0.08225 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_54"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_55" pos="-0.0705 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_55"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_56" pos="-0.05875 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_56"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_57" pos="-0.047 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_57"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_58" pos="-0.03525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_58"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_59" pos="-0.0235 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_59"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_60" pos="-0 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_60"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_61" pos="0.01175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_61"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_62" pos="0.0235 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_62"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_63" pos="0.03525 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_63"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_64" pos="0.047 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_64"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_65" pos="0.0705 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_65"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_66" pos="0.08225 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_66"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_67" pos="0.094 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_67"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_68" pos="0.10575 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_68"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_69" pos="0.1175 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_69"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0 -0.073 0" size="0.0045 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_70" pos="0.12925 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_70"/>
+        <inertial pos="0 -0.07 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.0725 0.0055" size="0.00625 0.0725 0.0155" material="black_key"/>
+      </body>
+      <body name="key_71" pos="0.141 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_71"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="0.003375 -0.073 0" size="0.007875 0.073 0.01" material="white_key"/>
+      </body>
+      <body name="key_72" pos="0.1645 0.05 0.055" childclass="key" gravcomp="1">
+        <joint name="key_72"/>
+        <inertial pos="0 -0.1 0" mass="0.05" diaginertia="2e-4 1e-5 2e-4"/>
+        <geom pos="0 -0.173 0" size="0.01125 0.027 0.01" material="white_key"/>
+        <geom pos="-0 -0.073 0" size="0.01125 0.073 0.01" material="white_key"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

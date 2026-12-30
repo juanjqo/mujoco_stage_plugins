@@ -6,6 +6,7 @@ your program.
 
 | Plugin | What it adds | Library |
 |---|---|---|
+| [piano](piano) | A piano that sounds when something pushes its keys, and that also plays on its own | [miniaudio](https://miniaud.io) |
 | [sound](sound) | The objects sound when they hit each other. Its README is a **tutorial to write a plugin** | [miniaudio](https://miniaud.io) |
 
 ## Build

@@ -246,4 +246,5 @@ Before you share a file with another library inside, read the license of that li
 | It was built with another version of mujoco_stage | Build it again |
 | It was built again after it was loaded | Start the program again: a library stays loaded until the program ends |
 | This computer has no speaker | It is usual in a server, a container or a remote session |
+| It crashes when it reads the joints | It was built with options such as `-march=native`, which change how Eigen handles the memory. Use those of mujoco_stage |
 | Nothing sounds | The simulation is paused, the volume is 0, or the hits are weaker than `min_force` |
