@@ -68,7 +68,8 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
   same as if a finger did it.
 
 - **The bars and the colors** are zones of mujoco_stage, which are only drawn. All the bars hang from one reference frame, so only that one moves. See
-  [drawing.h](drawing.h). In the editor, the **Visualization** panel lists them while they fall.
+  [drawing.h](drawing.h). The panels do not
+  list them (`set_zone_listed()`), since they change all the time.
 
 ## The songs
 

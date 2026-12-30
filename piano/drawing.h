@@ -72,6 +72,7 @@ public:
                 sim.add_zone(name, names_[i], Simulator::TRAIL_SOURCE::BODY, Simulator::ZONE::BOX,
                              {is_black ? 0.0065 : 0.0114, (BACK - front) / 2, (top - bottom) / 2}, color_of(parts[i], is_black, 1),
                              translation(0, (BACK + front) / 2, (top + bottom) / 2));
+                sim.set_zone_listed(name, false);
                 keys_.insert(name);
             }
         }
@@ -119,6 +120,7 @@ public:
                 sim.add_zone(name, FRAME, Simulator::TRAIL_SOURCE::REFERENCE_FRAME, Simulator::ZONE::BOX,
                              {is_black ? 0.0055 : 0.0075, 0.002, length / 2}, color_of(note.part, is_black, opacity),
                              translation(key(0), key(1) + BACK - (is_black ? 0.012 : 0.006), key(2) + 0.01 + HEIGHT * note.start + length / 2));
+                sim.set_zone_listed(name, false);  // the panels would list tens of them, which change all the time
                 bars_[name] = {n, opacity};
             }
         });

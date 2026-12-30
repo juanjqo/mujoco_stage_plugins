@@ -11,7 +11,7 @@ your program.
 
 ## Build
 
-Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.14.0 or later. Then:
+Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.15.0 or later. Then:
 
 ```bash
 git clone https://github.com/juanjqo/mujoco_stage_plugins.git
