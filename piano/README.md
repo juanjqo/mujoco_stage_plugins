@@ -1,14 +1,15 @@
 # Piano
 
 A piano with keys that move, and a plugin that gives it sound: a key that goes down plays its note, whatever pushes it. It can also play a
-song on its own, as a player piano.
+song on its own, as a player piano, with its notes falling on the keys.
 
-![The piano on a table, with some keys down](piano.jpg)
+![The piano on a table plays a song. Its notes are bars of colors that fall on the keys, and the keys that are down have the same colors](piano.jpg)
 
 [Build the plugins](../README.md#build), and listen to it:
 
 ```bash
 ./build/piano/piano_demo
+./build/piano/piano_demo rondo_alla_turca
 ```
 
 ## Play it
@@ -33,9 +34,11 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `volume` | From 0 to 1 |
 | `instrument` | `piano`, `music_box` or `organ` |
 | `pedal` | The notes go on when their keys go up |
+| `bars` | The notes of the song fall on the keys, and each one touches its key when it sounds. The longer the bar, the longer the note |
+| `colors` | The keys that are down have the color of who plays them: orange for the melody, green for the chords, blue for the bass, and purple for a click, a hand or a robot |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
-| `song` | `none` or `ode_to_joy`. The plugin pushes the keys, so they move as if somebody played |
-| `tempo` | Of the song, in beats per minute. *Ode to Joy* takes 1 min 40 s at 110 |
+| `song` | `none`, `ode_to_joy` or `rondo_alla_turca`. The plugin pushes the keys, so they move as if somebody played |
+| `speed` | Of the song: 1 is its own one, with which *Ode to Joy* takes 1 min 40 s, and the *Rondo*, 3 min 23 s |
 
 ## The model
 
@@ -62,8 +65,20 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
 - **A song** is a list of notes, each with its key, its time and its strength. The plugin pushes the keys with `set_external_wrench()`, and the rest is the
   same as if a finger did it.
 
-The songs are in [songs.h](songs.h). *Ode to Joy* is an arrangement for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then
-in octaves with full chords. Cappy says the title and the author of a song
-when it starts, and they stay in the **Messages** panel. To add another song, write a function that returns its notes, add its name in `songs()`, and in the choices of the setting `song`.
+- **The bars and the colors** are zones of mujoco_stage, which are only drawn. All the bars hang from one reference frame, so only that one moves. See
+  [drawing.h](drawing.h). In the editor, the **Visualization** panel lists them while they fall.
 
-A replay of a recording is silent, since `before_step()` is not called.
+## The songs
+
+They are in [songs.h](songs.h):
+
+- *Ode to Joy*, by Beethoven, is an arrangement for this piano, of 788 notes: the theme alone in the low keys, then over broken chords, and then in octaves with
+  full chords.
+- *Rondo alla Turca*, by Mozart, has the 2830 notes of the score, with its repetitions. [make_rondo.py](make_rondo.py) took them from that of the
+  [Mutopia project](https://www.mutopiaproject.org), which Rune Zedeler and Chris Sawer typeset and put in the public domain.
+
+Cappy says the title and the author of a song when it starts, and they stay in the **Messages** panel.
+
+To add another song, write a function that returns its notes, and add its name in `songs()` and in the choices of the setting `song`.
+
+A replay of a recording is silent, since `before_step()` is not called, but it has the bars and the colors.

@@ -24,6 +24,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <vector>
 #include <mujoco_stage/Plugin.h>
 #include <mujoco_stage/Simulator.h>
+#include "drawing.h"
 #include "miniaudio.h"
 #include "songs.h"
 
@@ -203,9 +204,11 @@ public:
         add_number_setting("volume", 0.5, 0, 1);
         add_choice_setting("instrument", "piano", {"piano", "music_box", "organ"});
         add_setting("pedal", false, "The notes go on when their keys go up");
+        add_setting("bars", true, "The notes of the song fall on the keys");
+        add_setting("colors", true, "The keys that are down have the color of who plays them");
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
-        add_choice_setting("song", "none", {"none", "ode_to_joy"}, "The piano plays it on its own, again and again");
-        add_number_setting("tempo", 110.0, 40, 200, "Of the song, in beats per minute");
+        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca"}, "The piano plays it on its own, again and again");
+        add_number_setting("speed", 1.0, 0.25, 2, "Of the song");
     }
 
     void start(Simulator& sim) override
@@ -218,6 +221,7 @@ public:
     void stop(Simulator& sim) override
     {
         speaker_.reset();
+        drawing_.clear(sim);
         clicks_.clear();
         push(sim, {});
     }
@@ -228,8 +232,128 @@ public:
         find_keys(sim);
     }
 
-    // The keys that are clicked, which the window selects. before_step() pushes them
     void update(Simulator& sim) override
+    {
+        draw(sim);
+        find_clicks(sim);
+    }
+
+    bool has_before_step() const override { return true; }
+
+    void before_step(Simulator& sim) override
+    {
+        const double time = sim.get_simulation_time();
+        if (time < last_time_)  // the simulation was reset
+        {
+            beat_ = -Drawing::LEAD;
+            clicks_.clear();
+        }
+        const double elapsed = std::max(0.0, time - last_time_);
+        last_time_ = time;
+        if (keys_.empty())
+            return;
+        {
+            const std::lock_guard<std::mutex> lock(shared_mutex_);
+            for (const std::string& name : shared_.clicked)
+                clicks_[name] = time + CLICK_DURATION;
+            shared_.clicked.clear();
+        }
+        play_song(sim, elapsed);
+
+        const Eigen::VectorXd angles = sim.get_joint_positions(names_), speeds = sim.get_joint_velocities(names_);
+        for (std::size_t i = 0; i < keys_.size(); i++)
+        {
+            Key& key = keys_[i];
+            const Eigen::Index j = static_cast<Eigen::Index>(i);
+            if (!key.is_down && angles(j) > DOWN)
+            {
+                key.is_down = true;
+                const auto push = pushes_.find(key.note);
+                key.part = push != pushes_.end() ? push->second.part : Part::OTHER;
+                // As in a real piano, the speed of the key is what makes the note loud or soft
+                speaker_->press(key.note, std::clamp(std::pow(std::max(0.0, speeds(j)) / FASTEST, 2), 0.05, 1.0), INSTRUMENTS.at(get_setting("instrument").as_text()));
+            }
+            else if (key.is_down && angles(j) < UP)
+            {
+                key.is_down = false;
+                key.part = Part::NOBODY;
+                speaker_->release(key.note);
+            }
+        }
+
+        const std::lock_guard<std::mutex> lock(shared_mutex_);
+        shared_.song = song_;
+        shared_.beat = beat_;
+        shared_.parts.resize(keys_.size());
+        std::transform(keys_.begin(), keys_.end(), shared_.parts.begin(), [](const Key& key) { return key.part; });
+    }
+
+private:
+    struct Key
+    {
+        int note;
+        bool is_down = false;
+        Part part = Part::NOBODY;  // who plays it
+    };
+
+    struct Push
+    {
+        double torque = 0;
+        Part part = Part::NOBODY;
+    };
+
+    // Between update(), in the main thread, and before_step(), in that of the simulation
+    struct Shared
+    {
+        std::vector<std::string> clicked;
+        std::string song;
+        double beat = 0;
+        std::vector<Part> parts;  // of each key
+    };
+
+    // The keys go from 0 to 0.05 rad (see piano.xml). A note starts at DOWN and ends at UP: with only one limit, a key that trembles
+    // there would play many
+    static constexpr double DOWN = 0.03, UP = 0.02;
+    static constexpr double KEY_TIME = 0.08;  // s, enough for a key to go up and sound again
+    static constexpr double CLICK_DURATION = 0.4;  // s
+    static constexpr double FASTEST = 3.5;  // rad/s, for the loudest note
+
+    void draw(Simulator& sim)
+    {
+        // A recording has its own bars and colors
+        if (sim.is_replaying() != is_replaying_)
+        {
+            is_replaying_ = !is_replaying_;
+            drawing_.clear(sim);
+        }
+        if (is_replaying_)
+            return;
+        if (has_new_keys_)
+        {
+            std::vector<int> notes;
+            for (const Key& key : keys_)
+                notes.push_back(key.note);
+            drawing_.set_keys(sim, names_, notes);
+            has_new_keys_ = false;
+        }
+        Shared now;
+        {
+            const std::lock_guard<std::mutex> lock(shared_mutex_);
+            now = shared_;
+        }
+        if (!get_setting("colors").as_bool())
+            std::fill(now.parts.begin(), now.parts.end(), Part::NOBODY);
+        drawing_.draw_keys(sim, now.parts);
+        if (now.song != drawn_song_ || !get_setting("bars").as_bool())
+            drawing_.clear_bars(sim);
+        drawn_song_ = now.song;
+        const auto song = songs_.find(now.song);
+        if (song != songs_.end() && !song->second.notes.empty() && get_setting("bars").as_bool())
+            drawing_.draw_bars(sim, song->second, now.beat);
+    }
+
+    // The keys that are clicked, which the window selects. before_step() pushes them
+    void find_clicks(Simulator& sim)
     {
         const std::string body = sim.get_selected_body();
         const bool is_new = body != selected_;
@@ -243,67 +367,12 @@ public:
             return;
         }
         {
-            const std::lock_guard<std::mutex> lock(clicked_mutex_);
-            clicked_.push_back(body);
+            const std::lock_guard<std::mutex> lock(shared_mutex_);
+            shared_.clicked.push_back(body);
         }
         sim.select("");  // so that the same key can be clicked again
         selected_.clear();
     }
-
-    bool has_before_step() const override { return true; }
-
-    void before_step(Simulator& sim) override
-    {
-        const double time = sim.get_simulation_time();
-        if (time < last_time_)  // the simulation was reset
-        {
-            beat_ = 0;
-            clicks_.clear();
-        }
-        const double elapsed = std::max(0.0, time - last_time_);
-        last_time_ = time;
-        if (keys_.empty())
-            return;
-        {
-            const std::lock_guard<std::mutex> lock(clicked_mutex_);
-            for (const std::string& name : clicked_)
-                clicks_[name] = time + CLICK_DURATION;
-            clicked_.clear();
-        }
-        play_song(sim, elapsed);
-
-        const Eigen::VectorXd angles = sim.get_joint_positions(names_), speeds = sim.get_joint_velocities(names_);
-        for (std::size_t i = 0; i < keys_.size(); i++)
-        {
-            Key& key = keys_[i];
-            const Eigen::Index j = static_cast<Eigen::Index>(i);
-            if (!key.is_down && angles(j) > DOWN)
-            {
-                key.is_down = true;
-                // As in a real piano, the speed of the key is what makes the note loud or soft
-                speaker_->press(key.note, std::clamp(std::pow(std::max(0.0, speeds(j)) / FASTEST, 2), 0.05, 1.0), INSTRUMENTS.at(get_setting("instrument").as_text()));
-            }
-            else if (key.is_down && angles(j) < UP)
-            {
-                key.is_down = false;
-                speaker_->release(key.note);
-            }
-        }
-    }
-
-private:
-    struct Key
-    {
-        int note;
-        bool is_down = false;
-    };
-
-    // The keys go from 0 to 0.05 rad (see piano.xml). A note starts at DOWN and ends at UP: with only one limit, a key that trembles
-    // there would play many
-    static constexpr double DOWN = 0.03, UP = 0.02;
-    static constexpr double KEY_TIME = 0.08;  // s, enough for a key to go up and sound again
-    static constexpr double CLICK_DURATION = 0.4;  // s
-    static constexpr double FASTEST = 3.5;  // rad/s, for the loudest note
 
     // The joints key_<MIDI number>, also with a prefix: that of the piano in the scene
     void find_keys(Simulator& sim)
@@ -319,6 +388,9 @@ private:
             names_.push_back(name);
             keys_.push_back({std::stoi(name.substr(digits))});
         }
+        has_new_keys_ = true;
+        const std::lock_guard<std::mutex> lock(shared_mutex_);
+        shared_.parts.clear();
     }
 
     void play_song(Simulator& sim, const double& elapsed)
@@ -327,21 +399,20 @@ private:
         if (name != song_)
         {
             song_ = name;
-            beat_ = 0;
+            beat_ = -Drawing::LEAD;  // the first bars fall before the first note
             if (const std::string& credits = songs_.at(name).credits; !credits.empty())  // the Cappy with a wig
                 sim.show_assistant_message(credits, Simulator::MESSAGE::INFO, Simulator::CAPPY::NEWTON);
         }
         const Song& song = songs_.at(name);
-        const double tempo = get_setting("tempo").as_double() / 60;  // beats per second
-        std::map<int, double> notes;  // those that must be down now, and the torque of each one
+        const double tempo = get_setting("speed").as_double() * song.tempo / 60;  // beats per second
+        pushes_.clear();
         for (const Note& note : song.notes)
         {
             // It goes up a bit before the next one, which can be the same
             const double beats = std::max(0.5 * note.beats, note.beats - KEY_TIME * tempo);
             if (beat_ >= note.start && beat_ < note.start + beats)
             {
-                double& torque = notes[note.key];
-                torque = std::max(torque, 0.1 + 0.3 * note.strength);
+                pushes_[note.key] = {0.1 + 0.3 * note.strength, note.part};
             }
         }
         // The pedal goes up for a moment when the chord changes, so that the notes of the previous one end
@@ -350,19 +421,19 @@ private:
 
         beat_ += elapsed * tempo;
         if (beat_ > song.beats)
-            beat_ = 0;
-        push(sim, notes);
+            beat_ = -Drawing::LEAD;
+        push(sim, pushes_);
     }
 
     // Turns down the keys of these notes and those that were clicked, and stops pushing the others
-    void push(Simulator& sim, const std::map<int, double>& notes)
+    void push(Simulator& sim, const std::map<int, Push>& notes)
     {
         std::set<std::string> pushed;
         for (std::size_t i = 0; i < keys_.size(); i++)
         {
             const auto note = notes.find(keys_[i].note);
             const auto click = clicks_.find(names_[i]);
-            double torque = note != notes.end() ? note->second : 0;
+            double torque = note != notes.end() ? note->second.torque : 0;
             if (click != clicks_.end() && last_time_ < click->second)
                 torque = 0.25;
             if (torque > 0)
@@ -381,8 +452,13 @@ private:
     std::vector<Key> keys_;           // the same ones
     std::set<std::string> pushed_;
     std::string selected_;  // the body, in the window
-    std::mutex clicked_mutex_;
-    std::vector<std::string> clicked_;      // from update() to before_step(), which are in different threads
+    std::mutex shared_mutex_;
+    Shared shared_;
+    Drawing drawing_;
+    std::string drawn_song_;
+    bool has_new_keys_ = false;
+    bool is_replaying_ = false;
+    std::map<int, Push> pushes_;            // the notes of the song that must be down now
     std::map<std::string, double> clicks_;  // the time until which each key is pushed
     std::string song_;
     const std::map<std::string, Song> songs_ = songs();

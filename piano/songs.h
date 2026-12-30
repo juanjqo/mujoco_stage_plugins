@@ -5,8 +5,7 @@ Copyright (C) 2026 Juan Jose Quiroz Omana
 This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_stage_plugins
 */
 
-// The songs that the piano plays. A song is a list of notes, with no order. To add one, write a function that returns it, and add its
-// name in songs()
+// The songs that the piano plays. To add one, write a function that returns it, and add its name in songs() and in the setting
 
 #pragma once
 #include <array>
@@ -14,22 +13,8 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <string>
 #include <utility>
 #include <vector>
-
-struct Note
-{
-    int key;          // MIDI number: 60 is the middle C, and each one is a semitone
-    double start;     // in beats, from the beginning of the song
-    double beats;     // how long the key is down
-    double strength;  // from 0 to 1
-};
-
-struct Song
-{
-    std::string credits;  // its title and its author, which Cappy says when it starts
-    std::vector<Note> notes;
-    double beats = 0;       // until it starts again
-    double pedal_from = 0;  // the beat from which it uses the pedal, changing it every two beats
-};
+#include "rondo_alla_turca.h"
+#include "song.h"
 
 /**
  * Ode to Joy, of the Symphony No. 9 of Beethoven (1824), in D major. The theme has the phrases A A' B A', of four bars each. This
@@ -67,13 +52,14 @@ inline Song ode_to_joy()
 
     Song song;
     song.credits = "Ode to Joy, by Ludwig van Beethoven (1824)";
-    auto add = [&](const int& key, const double& start, const double& beats, const double& strength) {
-        song.notes.push_back({key, start, beats, strength});
+    auto add = [&](const int& key, const double& start, const double& beats, const double& strength, const Part& part) {
+        song.notes.push_back({key, start, beats, strength, part});
     };
-    auto melody = [&](const Phrase& phrase, double start, const int& shift, const double& strength) {
+    auto melody = [&](const Phrase& phrase, double start, const int& shift, const double& strength,
+                      const Part& part = Part::MELODY) {
         for (const auto& [key, beats] : phrase)
         {
-            add(key + shift, start, beats, strength);
+            add(key + shift, start, beats, strength, part);
             start += beats;
         }
     };
@@ -91,7 +77,7 @@ inline Song ode_to_joy()
     double start = 0;
     for (const Phrase* phrase : {&a, &a2})
     {
-        melody(*phrase, start, -24, 0.35);
+        melody(*phrase, start, -24, 0.35, Part::BASS);
         melody(*phrase, start, -12, 0.4);
         start += 16;
     }
@@ -106,10 +92,10 @@ inline Song ode_to_joy()
         {
             const Chord& chord = (*chords)[i];
             const double half = start + 2 * static_cast<double>(i);
-            add(chord.root, half, 2, 0.35);
+            add(chord.root, half, 2, 0.35, Part::BASS);
             const std::array<int, 4> steps = {12, 19, 24 + chord.third, 19};
             for (std::size_t k = 0; k < steps.size(); k++)
-                add(chord.root + steps[k], half + 0.5 * static_cast<double>(k), 0.5, 0.2);
+                add(chord.root + steps[k], half + 0.5 * static_cast<double>(k), 0.5, 0.2, Part::CHORDS);
         }
         start += 16;
     }
@@ -120,11 +106,11 @@ inline Song ode_to_joy()
         double time = start + (phrase == &a3 ? 1 : 0);
         for (const auto& [key, beats] : *phrase)
         {
-            add(key + 12, time, beats, 0.7);
-            add(key + 24, time, beats, 0.9);
+            add(key + 12, time, beats, 0.7, Part::MELODY);
+            add(key + 24, time, beats, 0.9, Part::MELODY);
             if (beats >= 1)
                 for (const int& inner : inside((*chords)[static_cast<std::size_t>((time - start) / 2) % 8], key + 15, key + 21))
-                    add(inner, time, beats, 0.35);
+                    add(inner, time, beats, 0.35, Part::CHORDS);
             time += beats;
         }
         const bool is_last = phrase == &a3;
@@ -133,15 +119,15 @@ inline Song ode_to_joy()
             const Chord& chord = (*chords)[i];
             const double half = start + 2 * static_cast<double>(i);
             if (chord.root - 12 >= 21)  // the lowest key
-                add(chord.root - 12, half, 2, 0.6);
+                add(chord.root - 12, half, 2, 0.6, Part::BASS);
             const std::vector<int> steps = is_last ? std::vector<int>{0, 7, 12, 12 + chord.third, 19, 12 + chord.third}
                                                    : std::vector<int>{0, 7, 12, 12 + chord.third};
             const double beats = 2.0 / static_cast<double>(steps.size());
             for (std::size_t k = 0; k < steps.size(); k++)
-                add(chord.root + steps[k], half + beats * static_cast<double>(k), beats, k == 0 ? 0.6 : 0.35);
+                add(chord.root + steps[k], half + beats * static_cast<double>(k), beats, k == 0 ? 0.6 : 0.35, Part::BASS);
             if (!is_last)
                 for (const int& key : inside(chord, 58, 65))
-                    add(key, half, 2, 0.25);
+                    add(key, half, 2, 0.25, Part::CHORDS);
         }
         start += 16;
     }
@@ -153,30 +139,61 @@ inline Song ode_to_joy()
     const std::vector<std::pair<Chord, double>> last = {{G_MAJOR, 2}, {D_MAJOR, 2}, {A_MAJOR, 3}, {D_MAJOR, 2}};
     for (const auto& [chord, beats] : last)
     {
-        add(chord.root, start, beats, 0.7);
+        add(chord.root, start, beats, 0.7, Part::BASS);
         for (const int& key : inside(chord, 50, 66))
-            add(key, start, beats, 0.4);
+            add(key, start, beats, 0.4, Part::CHORDS);
         start += beats;
     }
     double strength = 0.4;
     for (const int& key : inside(D_MAJOR, 38, 98))
     {
-        add(key, start, 0.25, strength);
+        add(key, start, 0.25, strength, key < 60 ? Part::BASS : Part::MELODY);
         strength += 0.03;
         start += 0.25;
     }
     for (const double& beats : {1.0, 6.0})
     {
         for (const int& key : {26, 38, 57, 62, 66, 69, 74, 78, 81, 86})
-            add(key, start, beats, key < 40 || key > 80 ? 0.9 : 0.6);
+            add(key, start, beats, key < 40 || key > 80 ? 0.9 : 0.6,
+                key < 40 ? Part::BASS : key > 80 ? Part::MELODY : Part::CHORDS);
         start += 2;
     }
     song.beats = start + 6;
     return song;
 }
 
+/**
+ * Rondo alla Turca, the last movement of the Piano Sonata No. 11 (K. 331) of Mozart, in A minor and A major. The notes are those of
+ * the score, with its repetitions. See make_rondo.py.
+ */
+inline Song rondo()
+{
+    using namespace rondo_alla_turca;
+    Song song;
+    song.credits = "Rondo alla Turca, by Wolfgang Amadeus Mozart (c. 1783)";
+    song.tempo = 132;
+    song.pedal_from = NO_PEDAL;
+    auto add = [&song](const Section& section, const double& beats) {
+        for (Note note : section.notes)
+        {
+            if (note.start >= beats)
+                continue;
+            note.start += song.beats;
+            song.notes.push_back(note);
+        }
+        song.beats += beats;
+    };
+    for (const Section& section : {A_SECTION, B_SECTION, C_SECTION, D_SECTION, E_SECTION, C_SECTION, A_SECTION, B_SECTION})
+        for (int k = 0; k < 2; k++)
+            add(section, section.beats);
+    add(BROKEN_SECTION, BROKEN_SECTION.beats);
+    add(BROKEN_SECTION, BROKEN_SECTION.beats - 1);  // the second time, the coda comes instead of its last beat
+    add(CODA_SECTION, CODA_SECTION.beats);
+    return song;
+}
+
 /// The songs, by the names that the setting has
 inline std::map<std::string, Song> songs()
 {
-    return {{"none", {}}, {"ode_to_joy", ode_to_joy()}};
+    return {{"none", {}}, {"ode_to_joy", ode_to_joy()}, {"rondo_alla_turca", rondo()}};
 }
