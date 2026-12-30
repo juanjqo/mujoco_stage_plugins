@@ -39,7 +39,7 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `colors` | The keys that are down have the color of who plays them: orange for the melody, green for the chords, blue for the bass, and purple for a click, a hand or a robot |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
 | `song` | `none`, `ode_to_joy`, `rondo_alla_turca` or `midi_file`. The plugin pushes the keys, so they move as if somebody played |
-| `midi_file` | The path of the MIDI file (`.mid`) that it plays, if `song` is `midi_file`. It can start with `~/` |
+| `midi_file` | The path of the MIDI file (`.mid`) that it plays, if `song` is `midi_file`. Its button opens the file explorer. If you write it, it can start with `~/` |
 | `speed` | Of the song: 1 is its own one, with which *Ode to Joy* takes 1 min 40 s, and the *Rondo*, 3 min 23 s |
 
 ## The model
@@ -84,7 +84,7 @@ Cappy says the title and the author of a song when it starts, and they stay in t
 
 ### MIDI files
 
-To play any other song, choose `midi_file` in `song`, and write the path of a `.mid` in `midi_file`. In a program:
+To play any other song, choose `midi_file` in `song`, and then the file with the button of `midi_file`. In a program:
 
 ```cpp
 sim.set_plugin_setting("piano", "midi_file", std::string("fur_elise.mid"));

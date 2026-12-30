@@ -210,7 +210,7 @@ public:
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
         add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "midi_file"},
                            "The piano plays it on its own, again and again");
-        add_setting("midi_file", std::string(), "The path of the .mid that it plays, if song is midi_file");
+        add_file_setting("midi_file", "", {".mid", ".midi"}, "What it plays, if song is midi_file");
         add_number_setting("speed", 1.0, 0.25, 2, "Of the song");
     }
 
@@ -437,7 +437,7 @@ private:
         const std::filesystem::path path = midi::path_of(file);
         if (path.empty())
         {
-            sim.show_assistant_message("Write the path of a MIDI file (.mid) in the setting midi_file of the piano.");
+            sim.show_assistant_message("Choose a MIDI file (.mid) in the setting midi_file of the piano.");
             return std::make_shared<Song>();
         }
         const std::string name = path.filename().u8string();
