@@ -1,0 +1,46 @@
+# mujoco_stage_plugins
+
+[Plugins](https://github.com/juanjqo/mujoco_stage/blob/main/docs/plugins.md) for [mujoco_stage](https://github.com/juanjqo/mujoco_stage).
+Each one adds something that mujoco_stage does not have, often with another library, and is a single file that you load in the editor or in
+your program.
+
+| Plugin | What it adds | Library |
+|---|---|---|
+| [sound](sound) | The objects sound when they hit each other. Its README is a **tutorial to write a plugin** | [miniaudio](https://miniaud.io) |
+
+## Build
+
+Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.14.0 or later. Then:
+
+```bash
+git clone https://github.com/juanjqo/mujoco_stage_plugins.git
+cd mujoco_stage_plugins
+cmake -B build
+cmake --build build
+```
+
+CMake downloads the libraries that the plugins need.
+
+**Build them again each time that you update mujoco_stage**: a plugin is only loaded by the version that it was built with.
+
+## Use
+
+**In the editor**: **Plugins > Load plugin...**, and choose the file, e.g., `build/sound/libsound.so`. The editor remembers it, and a click in
+that menu loads it the next time.
+
+**In your program**, after `load_model()`:
+
+```cpp
+sim.load_plugin("sound", "build/sound/libsound.so");
+```
+
+A plugin runs its code with all the permissions of your program: load only those that you trust.
+
+## Write your own
+
+Copy the folder `sound`, which can also be built on its own, and follow [its tutorial](sound/README.md). A plugin with large dependencies, e.g.,
+those of a robot driver, is better in its own repository.
+
+## License
+
+LGPL-3.0-or-later, as mujoco_stage. miniaudio is in the public domain, or MIT-0.
