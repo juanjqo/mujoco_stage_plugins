@@ -33,7 +33,7 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | Setting | What it is |
 |---|---|
 | `volume` | From 0 to 1 |
-| `instrument` | `piano`, `simple_piano` (as an old toy keyboard), `music_box` or `organ` |
+| `instrument` | `piano`, `music_box` or `organ` |
 | `pedal` | The notes go on when their keys go up |
 | `bars` | The notes of the song fall on the keys, and each one touches its key when it sounds. The longer the bar, the longer the note |
 | `score` | A screen shows the score of the song, which passes from right to left. Its notes light up when they sound, with the colors of the bars |
@@ -63,9 +63,8 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
 
 - **Before each step**, it reads the angles of the keys. A note starts at 0.03 rad and ends at 0.02 rad. With only one limit, a key that trembles there would
   play many times.
-- **Each note** is the sum of some sines, whose frequencies and durations make it sound as one instrument or another. There are no recordings. Those of the
-  piano imitate its parts: the stiff strings, two or three for each note, which fade fast at first and then slowly, the hammer, which makes a brighter
-  sound the harder it hits, the wood, the strings that sound with the others while the pedal is down, and the room. See [sound.h](sound.h).
+- **Each note** is the sum of some sines, whose frequencies and durations make it sound as one instrument or another. There are no recordings of a piano, so
+  it sounds as a simple one.
 - **A song** is a list of notes, each with its key, its time and its strength. The plugin pushes the keys with `set_external_wrench()`, and the rest is the
   same as if a finger did it.
 - **The bars and the colors** are zones of mujoco_stage, which are only drawn. All the bars hang from one reference frame, so only that one moves. See

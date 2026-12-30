@@ -11,8 +11,10 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
  */
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
+#include <complex>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -27,14 +29,40 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include "midi.h"
 #include "miniaudio.h"
 #include "songs.h"
-#include "sound.h"
 
 using mujoco_stage::Simulator;
 
 namespace
 {
+constexpr int SAMPLE_RATE = 48000;
+
+/***************************
+ * The sound
+ ***************************/
+
+// A note is a sum of sines (partials), and each one fades at its own rate
+struct Partial
+{
+    double ratio;      // of its frequency to that of the note
+    double amplitude;
+    double decay;      // per second, for the middle C. Lower notes last longer
+};
+
+struct Instrument
+{
+    std::vector<Partial> partials;  // 8 at most
+    double release;                 // decay when the key goes up, per second
+};
+
+const std::map<std::string, Instrument> INSTRUMENTS = {
+    // The strings of a piano are stiff, so their partials are a bit higher than 2, 3, 4...
+    {"piano", {{{1, 1, 1.1}, {2.001, 0.55, 1.5}, {3.004, 0.35, 2.0}, {4.01, 0.2, 2.6}, {5.02, 0.13, 3.3}, {6.035, 0.08, 4.0},
+                {7.05, 0.05, 5.0}, {8.08, 0.03, 6.0}}, 18}},
+    {"music_box", {{{1, 1, 2.0}, {2.76, 0.25, 6.0}, {5.4, 0.12, 14.0}}, 4}},
+    {"organ", {{{1, 1, 0}, {2, 0.6, 0}, {3, 0.3, 0}, {4, 0.3, 0}, {6, 0.12, 0}, {8, 0.1, 0}}, 40}}};
+
 /**
- * The speaker, which plays the notes of sound.h. It knows nothing about the simulator.
+ * The speaker, with the notes that are sounding. It knows nothing about the simulator.
  */
 class Speaker
 {
@@ -43,10 +71,10 @@ public:
     {
         ma_device_config config = ma_device_config_init(ma_device_type_playback);
         config.playback.format = ma_format_f32;
-        config.playback.channels = 2;
-        config.sampleRate = sound::SAMPLE_RATE;
+        config.playback.channels = 1;
+        config.sampleRate = SAMPLE_RATE;
         config.dataCallback = [](ma_device* device, void* output, const void*, ma_uint32 count) {
-            static_cast<Speaker*>(device->pUserData)->notes.play(static_cast<float*>(output), count);  // hundreds of times per second
+            static_cast<Speaker*>(device->pUserData)->play(static_cast<float*>(output), count);
         };
         config.pUserData = this;
         if (const ma_result result = ma_device_init(nullptr, &config, &device_); result != MA_SUCCESS)
@@ -65,9 +93,107 @@ public:
     Speaker(const Speaker&) = delete;
     Speaker& operator=(const Speaker&) = delete;
 
-    sound::Sound notes;
+    /**
+     * @param note The MIDI number: 60 is the middle C, and each one is a semitone
+     * @param loudness From 0 to 1
+     */
+    void press(const int& note, const double& loudness, const Instrument& instrument)
+    {
+        Voice voice;
+        voice.note = note;
+        voice.is_held = true;
+        voice.release = std::exp(-instrument.release / SAMPLE_RATE);
+        const double frequency = 440 * std::pow(2, (note - 69) / 12.0), decay_ratio = std::pow(2, (note - 60) / 24.0);
+        for (std::size_t i = 0; i < std::min(instrument.partials.size(), voice.waves.size()); i++)
+        {
+            const Partial& partial = instrument.partials[i];
+            if (partial.ratio * frequency > 0.45 * SAMPLE_RATE)
+                break;
+            // Each sample, the wave turns and becomes a bit shorter. A key that is hit harder has more of the high partials
+            voice.waves[i] = partial.amplitude * std::pow(loudness, 1 + 0.15 * static_cast<double>(i));
+            voice.steps[i] = std::polar(std::exp(-partial.decay * decay_ratio / SAMPLE_RATE),
+                                        2 * 3.14159265358979 * partial.ratio * frequency / SAMPLE_RATE);
+        }
+        const std::lock_guard<std::mutex> lock(mutex_);
+        _release(note);
+        voices_[next_] = voice;
+        next_ = (next_ + 1) % voices_.size();  // the oldest one is replaced
+    }
+
+    void release(const int& note)
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        _release(note);
+    }
+
+    void release_all()
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        for (Voice& voice : voices_)
+            voice.is_held = false;
+    }
+
+    /// @param has_pedal The notes go on when their keys go up
+    void set_options(const double& volume, const bool& has_pedal)
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        volume_ = volume;
+        has_pedal_ = has_pedal;
+    }
 
 private:
+    struct Voice
+    {
+        int note = -1;  // -1: it is silent
+        bool is_held = false;
+        double release = 0;  // for each sample
+        double gain = 1;
+        double attack = 0;  // from 0 to 1 at the beginning, in 2 ms: without it, there is a click
+        std::array<std::complex<double>, 8> waves = {};
+        std::array<std::complex<double>, 8> steps = {};
+    };
+
+    void _release(const int& note)
+    {
+        for (Voice& voice : voices_)
+            if (voice.note == note)
+                voice.is_held = false;
+    }
+
+    // In the thread of miniaudio, some hundreds of times per second
+    void play(float* output, const ma_uint32& count)
+    {
+        std::fill(output, output + count, 0.0f);
+        const std::lock_guard<std::mutex> lock(mutex_);
+        for (Voice& voice : voices_)
+        {
+            if (voice.note < 0)
+                continue;
+            const double release = voice.is_held || has_pedal_ ? 1 : voice.release;
+            for (ma_uint32 i = 0; i < count; i++)
+            {
+                double sum = 0;
+                for (std::size_t k = 0; k < voice.waves.size(); k++)
+                {
+                    voice.waves[k] *= voice.steps[k];
+                    sum += voice.waves[k].imag();
+                }
+                voice.gain *= release;
+                voice.attack = std::min(1.0, voice.attack + 500.0 / SAMPLE_RATE);
+                output[i] += static_cast<float>(0.3 * voice.gain * voice.attack * sum);
+            }
+            if (voice.gain * std::abs(voice.waves[0]) < 1e-4)
+                voice.note = -1;
+        }
+        for (ma_uint32 i = 0; i < count; i++)
+            output[i] = std::tanh(static_cast<float>(volume_) * output[i]);  // from -1 to 1, also with many at once
+    }
+
+    std::mutex mutex_;  // of all that follows, except the device
+    std::array<Voice, 48> voices_;
+    std::size_t next_ = 0;
+    double volume_ = 0.5;
+    bool has_pedal_ = false;
     ma_device device_;
 };
 }  // namespace
@@ -78,7 +204,7 @@ public:
     Piano()
     {
         add_number_setting("volume", 0.5, 0, 1);
-        add_choice_setting("instrument", "piano", {"piano", "simple_piano", "music_box", "organ"});
+        add_choice_setting("instrument", "piano", {"piano", "music_box", "organ"});
         add_setting("pedal", false, "The notes go on when their keys go up");
         add_setting("bars", true, "The notes of the song fall on the keys");
         add_setting("score", true, "A screen shows the score of the song");
@@ -108,7 +234,7 @@ public:
 
     void model_changed(Simulator& sim) override
     {
-        speaker_->notes.release_all();
+        speaker_->release_all();
         find_keys(sim);
     }
 
@@ -151,13 +277,13 @@ public:
                 const auto push = pushes_.find(key.note);
                 key.part = push != pushes_.end() ? push->second.part : Part::OTHER;
                 // As in a real piano, the speed of the key is what makes the note loud or soft
-                speaker_->notes.press(key.note, std::clamp(std::pow(std::max(0.0, speeds(j)) / FASTEST, 2), 0.05, 1.0), sound::instruments().at(get_setting("instrument").as_text()));
+                speaker_->press(key.note, std::clamp(std::pow(std::max(0.0, speeds(j)) / FASTEST, 2), 0.05, 1.0), INSTRUMENTS.at(get_setting("instrument").as_text()));
             }
             else if (key.is_down && angles(j) < UP)
             {
                 key.is_down = false;
                 key.part = Part::NOBODY;
-                speaker_->notes.release(key.note);
+                speaker_->release(key.note);
             }
         }
 
@@ -309,7 +435,7 @@ private:
         const bool has_pedal = (!song.notes.empty() && beat_ >= song.pedal_from && std::fmod(beat_, 2) > KEY_TIME * tempo) ||
                                std::any_of(song.pedals.begin(), song.pedals.end(),
                                            [this](const auto& pedal) { return beat_ >= pedal.first && beat_ < pedal.second; });
-        speaker_->notes.set_options(get_setting("volume").as_double(), has_pedal || get_setting("pedal").as_bool());
+        speaker_->set_options(get_setting("volume").as_double(), has_pedal || get_setting("pedal").as_bool());
 
         beat_ += elapsed * tempo;
         if (beat_ > song.beats)
