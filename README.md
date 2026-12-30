@@ -16,11 +16,11 @@ Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.14.0 or later.
 ```bash
 git clone https://github.com/juanjqo/mujoco_stage_plugins.git
 cd mujoco_stage_plugins
-cmake -B build
-cmake --build build
+./build.sh
 ```
 
-CMake downloads the libraries that the plugins need.
+It works on Linux and macOS, and it is the same as `cmake -B build` and `cmake --build build`. CMake downloads the libraries that the
+plugins need.
 
 **Build them again each time that you update mujoco_stage**: a plugin is only loaded by the version that it was built with.
 
