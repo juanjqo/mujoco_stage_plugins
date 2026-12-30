@@ -161,6 +161,7 @@ inline Song ode_to_joy()
         start += 2;
     }
     song.beats = start + 6;
+    song.signatures = {{0, 2}};
     return song;
 }
 
@@ -175,7 +176,9 @@ inline Song rondo()
     song.credits = "Rondo alla Turca, by Wolfgang Amadeus Mozart (c. 1783)";
     song.tempo = 132;
     song.pedal_from = NO_PEDAL;
-    auto add = [&song](const Section& section, const double& beats) {
+    song.bars = {{1, 2}};  // the first beat is before the first bar
+    auto add = [&song](const Section& section, const double& beats, const int& sharps) {
+        song.signatures.emplace_back(song.beats, sharps);
         for (Note note : section.notes)
         {
             if (note.start >= beats)
@@ -185,12 +188,14 @@ inline Song rondo()
         }
         song.beats += beats;
     };
-    for (const Section& section : {A_SECTION, B_SECTION, C_SECTION, D_SECTION, E_SECTION, C_SECTION, A_SECTION, B_SECTION})
+    const std::vector<std::pair<const Section*, int>> sections = {{&A_SECTION, 0}, {&B_SECTION, 0}, {&C_SECTION, 3}, {&D_SECTION, 3},
+                                                                  {&E_SECTION, 3}, {&C_SECTION, 3}, {&A_SECTION, 0}, {&B_SECTION, 0}};
+    for (const auto& [section, sharps] : sections)
         for (int k = 0; k < 2; k++)
-            add(section, section.beats);
-    add(BROKEN_SECTION, BROKEN_SECTION.beats);
-    add(BROKEN_SECTION, BROKEN_SECTION.beats - 1);  // the second time, the coda comes instead of its last beat
-    add(CODA_SECTION, CODA_SECTION.beats);
+            add(*section, section->beats, sharps);
+    add(BROKEN_SECTION, BROKEN_SECTION.beats, 3);
+    add(BROKEN_SECTION, BROKEN_SECTION.beats - 1, 3);  // the second time, the coda comes instead of its last beat
+    add(CODA_SECTION, CODA_SECTION.beats, 3);
     return song;
 }
 

@@ -93,6 +93,8 @@ struct Event
     enum class TYPE
     {
         TEMPO,
+        SIGNATURE,
+        BAR,
         KEY_UP,
         PEDAL,
         KEY_DOWN
@@ -102,7 +104,8 @@ struct Event
     std::size_t track;
     int channel;
     int key;    // or 0
-    int value;  // the strength of the key (1 to 127), whether the pedal is down, or the microseconds of a beat
+    int value;  // the strength of the key (1 to 127), whether the pedal is down, the microseconds of a beat, its sharps, or the
+                // 32nd parts of a bar
 };
 
 /// The events of a track, added to those of the others
@@ -127,6 +130,14 @@ inline void read_track(Bytes track, const std::size_t& index, std::vector<Event>
                 return;
             if (type == 0x51 && data.left() == 3)
                 events.push_back({tick, TYPE::TEMPO, index, 0, 0, static_cast<int>(data.number(3))});
+            else if (type == 0x59 && data.left() == 2)
+                events.push_back({tick, TYPE::SIGNATURE, index, 0, 0, std::clamp<int>(static_cast<std::int8_t>(data.byte()), -7, 7)});
+            else if (type == 0x58 && data.left() == 4)
+            {
+                const int count = data.byte(), power = data.byte();  // 6 and 3: 6/8
+                if (count > 0 && power <= 5)
+                    events.push_back({tick, TYPE::BAR, index, 0, 0, count * (32 >> power)});
+            }
             continue;
         }
         if (status == 0xF0 || status == 0xF7)
@@ -257,6 +268,9 @@ inline Song read(const std::vector<std::uint8_t>& content)
     bool is_pedal_down = false;
     double time = 0, second_per_tick = (has_frames ? 1 : 0.5) / ticks;  // 120 beats per minute, if it does not say it
     std::uint64_t tick = 0;
+    Song song;
+    auto score_beat = [&]() { return static_cast<double>(tick) / ticks; };
+    song.score_beats.emplace_back(0, 0);
     auto end_note = [&](const auto& key, const Down& note) {
         notes.push_back({key.second, note.start, std::max(time - note.start, SHORTEST), note.strength / 127.0, Part::MELODY});
         tracks.push_back(key.first);
@@ -267,7 +281,14 @@ inline Song read(const std::vector<std::uint8_t>& content)
         tick = event.tick;
         const std::pair key(std::pair(event.track, event.channel), event.key);
         if (event.type == TYPE::TEMPO && !has_frames)
+        {
             second_per_tick = event.value * 1e-6 / ticks;
+            song.score_beats.emplace_back(time, score_beat());
+        }
+        else if (event.type == TYPE::SIGNATURE)
+            song.signatures.emplace_back(score_beat(), event.value);
+        else if (event.type == TYPE::BAR)
+            song.bars.emplace_back(score_beat(), std::max(event.value / 8.0, 0.5));
         else if (event.type == TYPE::KEY_DOWN)
             down[key].push_back({time, event.value});
         else if (event.type == TYPE::KEY_UP)
@@ -297,7 +318,6 @@ inline Song read(const std::vector<std::uint8_t>& content)
 
     set_parts(notes, tracks);
     std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
-    Song song;
     song.notes = one_piano(notes);
     song.tempo = TEMPO;
     song.pedal_from = NO_PEDAL;
@@ -309,6 +329,9 @@ inline Song read(const std::vector<std::uint8_t>& content)
         song.beats = std::max(song.beats, note.start + note.beats);
     }
     song.beats += 2;
+    song.score_beats.emplace_back(time + 1, score_beat() + 1 / (ticks * std::max(second_per_tick, 1e-9)));
+    for (auto& [beat, written] : song.score_beats)
+        beat = (beat - first) * beats;
     for (const auto& [from, to] : pedal)
         song.pedals.push_back({(from - first) * beats, (to - first) * beats});
     return song;

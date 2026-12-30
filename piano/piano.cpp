@@ -25,6 +25,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <mujoco_stage/Plugin.h>
 #include <mujoco_stage/Simulator.h>
 #include "drawing.h"
+#include "screen.h"
 #include "midi.h"
 #include "miniaudio.h"
 #include "songs.h"
@@ -206,6 +207,7 @@ public:
         add_choice_setting("instrument", "piano", {"piano", "music_box", "organ"});
         add_setting("pedal", false, "The notes go on when their keys go up");
         add_setting("bars", true, "The notes of the song fall on the keys");
+        add_setting("score", true, "A screen shows the score of the song");
         add_setting("colors", true, "The keys that are down have the color of who plays them");
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
         add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "canon_in_d", "midi_file"},
@@ -224,6 +226,7 @@ public:
     void stop(Simulator& sim) override
     {
         speaker_.reset();
+        screen_.clear(sim);
         drawing_.clear(sim);
         clicks_.clear();
         push(sim, {});
@@ -327,6 +330,7 @@ private:
         if (sim.is_replaying() != is_replaying_)
         {
             is_replaying_ = !is_replaying_;
+            screen_.clear(sim);
             drawing_.clear(sim);
         }
         if (is_replaying_)
@@ -336,6 +340,7 @@ private:
             std::vector<int> notes;
             for (const Key& key : keys_)
                 notes.push_back(key.note);
+            screen_.clear(sim);
             drawing_.set_keys(sim, names_, notes);
             has_new_keys_ = false;
         }
@@ -347,11 +352,18 @@ private:
         if (!get_setting("colors").as_bool())
             std::fill(now.parts.begin(), now.parts.end(), Part::NOBODY);
         drawing_.draw_keys(sim, now.parts);
-        if (now.song != drawn_song_ || !get_setting("bars").as_bool())
+        const bool has_song = now.song && !now.song->notes.empty() && drawing_.has_keys(), has_bars = get_setting("bars").as_bool(),
+                   has_screen = has_song && get_setting("score").as_bool();
+        if (now.song != drawn_song_ || !has_bars || has_screen != had_screen_)
             drawing_.clear_bars(sim);
         drawn_song_ = now.song;
-        if (now.song && !now.song->notes.empty() && get_setting("bars").as_bool())
-            drawing_.draw_bars(sim, *now.song, now.beat);
+        had_screen_ = has_screen;
+        if (has_song && has_bars)
+            drawing_.draw_bars(sim, *now.song, now.beat, has_screen ? Screen::LONGEST_BAR : 1e9);
+        if (has_screen)
+            screen_.draw(sim, drawing_.middle(), now.song, now.beat, has_bars);
+        else
+            screen_.clear(sim);
     }
 
     // The keys that are clicked, which the window selects. before_step() pushes them
@@ -492,7 +504,9 @@ private:
     std::mutex shared_mutex_;
     Shared shared_;
     Drawing drawing_;
+    Screen screen_;
     std::shared_ptr<const Song> drawn_song_;
+    bool had_screen_ = false;
     bool has_new_keys_ = false;
     bool is_replaying_ = false;
     std::map<int, Push> pushes_;            // the notes of the song that must be down now

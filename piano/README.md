@@ -36,6 +36,7 @@ sim.set_plugin_setting("piano", "song", std::string("ode_to_joy"));
 | `instrument` | `piano`, `music_box` or `organ` |
 | `pedal` | The notes go on when their keys go up |
 | `bars` | The notes of the song fall on the keys, and each one touches its key when it sounds. The longer the bar, the longer the note |
+| `score` | A screen shows the score of the song, which passes from right to left. Its notes light up when they sound, with the colors of the bars |
 | `colors` | The keys that are down have the color of who plays them: orange for the melody, green for the chords, blue for the bass, and purple for a click, a hand or a robot |
 | `click` | A click on a key plays it, instead of selecting it. Without it, select a key and drag it down with Ctrl and the left button |
 | `song` | `none`, `ode_to_joy`, `rondo_alla_turca`, `canon_in_d` or `midi_file`. The plugin pushes the keys, so they move as if somebody played |
@@ -66,10 +67,11 @@ The [tutorial](../sound/README.md) explains the parts that are the same as in th
   it sounds as a simple one.
 - **A song** is a list of notes, each with its key, its time and its strength. The plugin pushes the keys with `set_external_wrench()`, and the rest is the
   same as if a finger did it.
-
 - **The bars and the colors** are zones of mujoco_stage, which are only drawn. All the bars hang from one reference frame, so only that one moves. See
-  [drawing.h](drawing.h). The panels do not
-  list them (`set_zone_listed()`), since they change all the time.
+  [drawing.h](drawing.h). The panels do not list them (`set_zone_listed()`), since they change all the time.
+- **The score** is made of zones too, i.e., boxes and discs, also its clefs. [score.h](score.h) decides how each note is written, and [screen.h](screen.h)
+  draws it. A song only says which keys sound and when, so the score is a guess of how a person would write it: it has no rests nor ties. A note that is
+  too far from its staff is written an octave closer, with an 8.
 
 ## The songs
 
@@ -96,6 +98,7 @@ sim.set_plugin_setting("piano", "song", std::string("midi_file"));
 - It uses the notes, their strength, the tempo and the pedal of the file. It leaves out the drums, and all the instruments sound as the piano.
 - The colors are those of the tracks: the highest one is the melody, the lowest one is the bass, and the others are the chords. If there is only one track, its notes
   are of the melody from the middle C up, and of the bass below it.
+- The score has the key and the bars that the file says. Without them, it is in C, with 4 beats.
 - After changing the content of the file, choose another song and then `midi_file` again.
 
 The [Mutopia project](https://www.mutopiaproject.org) has many that are free to use. Most of the music of the last decades has copyright: you need permission to
@@ -106,5 +109,6 @@ The reader is [midi.h](midi.h), which needs no library.
 ### In the code
 
 To add a song to the plugin, write a function that returns its notes, and add its name in `songs()` and in the choices of the setting `song`.
+For its score, say its sharps or flats in `signatures`, and in `bars` if a bar does not have 4 beats.
 
 A replay of a recording is silent, since `before_step()` is not called, but it has the bars and the colors.

@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(mujoco_stage 2.16 REQUIRED)
+find_package(mujoco_stage 2.17.1 REQUIRED)
 
 # The library that mujoco_stage does not have. SOURCE_SUBDIR has no CMakeLists.txt, so it is only downloaded
 if(POLICY CMP0135)

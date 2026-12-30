@@ -338,5 +338,8 @@ inline Song canon_in_d()
     song.credits = "Canon in D, by Johann Pachelbel (c. 1690). Arrangement by Claude";
     song.tempo = 96;
     song.beats = played(end, speeds);
+    song.signatures = {{0, 2}};
+    for (double beat = 0; beat <= end; beat += 0.5)
+        song.score_beats.emplace_back(played(beat, speeds), beat);
     return song;
 }

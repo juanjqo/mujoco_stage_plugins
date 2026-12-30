@@ -34,7 +34,7 @@ int main(int argc, char** argv)
 
     Simulator sim(Simulator::DISPLAY::WINDOW, "Piano");
     sim.load_model(scene.build());
-    sim.set_camera_view({1.0*k_, 1.65, 90, -25});
+    sim.set_camera_view({1.2*k_, 1.75, 90, -12});
     using PANEL = Simulator::PANEL;
     for (const PANEL& panel : {PANEL::SCENE, PANEL::JOINTS, PANEL::SENSORS, PANEL::VISUALIZATION, PANEL::MESSAGES})
         sim.set_panel_visible(panel, false);  // more room for the piano

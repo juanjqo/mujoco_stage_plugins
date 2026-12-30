@@ -29,7 +29,8 @@ public:
     using Simulator = mujoco_stage::Simulator;
     using DQ = DQ_robotics::DQ;
 
-    static constexpr double LEAD = 6;  // the beats that a bar needs to fall
+    static constexpr double LEAD = 6;       // the beats that a bar needs to fall
+    static constexpr double HEIGHT = 0.12;  // m that it falls in a beat
 
     /**
      * @brief The keys of the scene, when it changes
@@ -78,16 +79,18 @@ public:
         }
     }
 
-    /// @param beat Of the song, now
-    void draw_bars(Simulator& sim, const Song& song, const double& beat)
+    /**
+     * @param beat Of the song, now
+     * @param longest The beats of a bar. A longer note has several, one after the other, so that they do not rise over the screen
+     */
+    void draw_bars(Simulator& sim, const Song& song, const double& beat, const double& longest)
     {
         if (positions_.empty())
             return;
         // First the bars that end, then all move at once, and then the new ones
         for (auto it = bars_.begin(); it != bars_.end();)
         {
-            const Note& note = song.notes[it->second.note];
-            if (is_visible(note, beat))
+            if (beat < it->second.end && beat > it->second.start - LEAD)
                 ++it;
             else
             {
@@ -95,33 +98,40 @@ public:
                 it = bars_.erase(it);
             }
         }
-        move_bars(sim, piano_ * translation(0, 0, -HEIGHT * beat));
+        move_frame(sim, FRAME, piano_ * translation(0, 0, -HEIGHT * beat));
         for_each_note(song, beat, beat + LEAD, [&](const std::size_t& n) {
             const Note& note = song.notes[n];
-            if (!is_visible(note, beat))
-                return;
             const bool is_black = is_black_key(note.key);
             for (std::size_t i = 0; i < notes_.size(); i++)
             {
                 if (notes_[i] != note.key)
                     continue;
-                // They appear little by little
-                const double opacity = 0.85 * std::clamp((beat - note.start + LEAD) / 0.8, 0.0, 1.0);
-                const std::string name = "piano bar " + std::to_string(n) + " " + names_[i];
-                if (const auto bar = bars_.find(name); bar != bars_.end())
+                const double end = note.start + note.beats;
+                int piece = 0;
+                for (double start = note.start; start < end && start < beat + LEAD; piece++)
                 {
-                    if (bar->second.opacity != opacity)
-                        sim.set_zone_color(name, color_of(note.part, is_black, opacity));
-                    bar->second.opacity = opacity;
-                    continue;
+                    const double piece_start = start, piece_end = end - start < longest + 0.1 ? end : start + longest;  // no tiny ones
+                    start = piece_end;
+                    if (piece_end <= beat)
+                        continue;
+                    // They appear little by little
+                    const double opacity = 0.85 * std::clamp((beat - piece_start + LEAD) / 0.8, 0.0, 1.0);
+                    const std::string name = "piano bar " + std::to_string(n) + " " + std::to_string(piece) + " " + names_[i];
+                    if (const auto bar = bars_.find(name); bar != bars_.end())
+                    {
+                        if (bar->second.opacity != opacity)
+                            sim.set_zone_color(name, color_of(note.part, is_black, opacity));
+                        bar->second.opacity = opacity;
+                        continue;
+                    }
+                    const double length = std::max(HEIGHT * (piece_end - piece_start) - (piece_end == end ? 0.004 : 0), 0.002);  // a gap before the next one
+                    const Eigen::Vector3d& key = positions_[i];
+                    sim.add_zone(name, FRAME, Simulator::TRAIL_SOURCE::REFERENCE_FRAME, Simulator::ZONE::BOX,
+                                 {is_black ? 0.0055 : 0.0075, 0.002, length / 2}, color_of(note.part, is_black, opacity),
+                                 translation(key(0), key(1) + BACK - (is_black ? 0.012 : 0.006), key(2) + 0.01 + HEIGHT * piece_start + length / 2));
+                    sim.set_zone_listed(name, false);  // the panels would list tens of them, which change all the time
+                    bars_[name] = {piece_start, piece_end, opacity};
                 }
-                const double length = HEIGHT * note.beats - 0.004;  // a gap between two of the same key
-                const Eigen::Vector3d& key = positions_[i];
-                sim.add_zone(name, FRAME, Simulator::TRAIL_SOURCE::REFERENCE_FRAME, Simulator::ZONE::BOX,
-                             {is_black ? 0.0055 : 0.0075, 0.002, length / 2}, color_of(note.part, is_black, opacity),
-                             translation(key(0), key(1) + BACK - (is_black ? 0.012 : 0.006), key(2) + 0.01 + HEIGHT * note.start + length / 2));
-                sim.set_zone_listed(name, false);  // the panels would list tens of them, which change all the time
-                bars_[name] = {n, opacity};
             }
         });
     }
@@ -138,42 +148,43 @@ public:
         remove_existing(sim, "piano ");  // some can have disappeared with their keys
         bars_.clear();
         keys_.clear();
+        remove_frame(sim, FRAME);
+    }
+
+    bool has_keys() const { return !positions_.empty(); }
+
+    /// Between the first key and the last one, at the height of their hinges. x goes to the high notes and z goes up
+    DQ middle() const
+    {
+        const Eigen::Vector3d p = (positions_.front() + positions_.back()) / 2;
+        return piano_ * translation(p(0), p(1), p(2));
+    }
+
+    // The screen uses these too
+
+    /// It adds the frame the first time. It is not seen
+    static void move_frame(Simulator& sim, const std::string& name, const DQ& pose)
+    {
         try
         {
-            sim.remove_reference_frame(FRAME);
+            sim.set_reference_frame_pose(name, pose);
+        }
+        catch (const std::runtime_error&)
+        {
+            sim.add_reference_frame(name, 0.01, 0.001, 0, false);
+            sim.set_reference_frame_pose(name, pose);
+        }
+    }
+
+    static void remove_frame(Simulator& sim, const std::string& name)
+    {
+        try
+        {
+            sim.remove_reference_frame(name);
         }
         catch (const std::runtime_error&)  // there was none
         {
         }
-    }
-
-private:
-    struct Bar
-    {
-        std::size_t note;  // of the song
-        double opacity;
-    };
-
-    static constexpr const char* FRAME = "piano song";
-    static constexpr double HEIGHT = 0.12;  // m that a bar falls in a beat
-    static constexpr double BACK = -0.05;   // where the keys are hidden by the case, from their hinges
-
-    static void move_bars(Simulator& sim, const DQ& pose)
-    {
-        try
-        {
-            sim.set_reference_frame_pose(FRAME, pose);
-        }
-        catch (const std::runtime_error&)  // the first time
-        {
-            sim.add_reference_frame(FRAME, 0.01, 0.001, 0, false);  // it is not seen
-            sim.set_reference_frame_pose(FRAME, pose);
-        }
-    }
-
-    static bool is_visible(const Note& note, const double& beat)
-    {
-        return beat > note.start - LEAD && beat < note.start + note.beats;
     }
 
     static bool is_black_key(const int& note)
@@ -207,6 +218,16 @@ private:
             if (name.compare(0, prefix.size(), prefix) == 0)
                 sim.remove_zone(name);
     }
+
+private:
+    struct Bar
+    {
+        double start, end;  // beats of the song
+        double opacity;
+    };
+
+    static constexpr const char* FRAME = "piano song";
+    static constexpr double BACK = -0.05;   // where the keys are hidden by the case, from their hinges
 
     std::vector<std::string> names_;
     std::vector<int> notes_;
