@@ -143,6 +143,7 @@ public:
 
     void update()
     {
+        SDL_PumpEvents();  // on Linux, the gamepads that are plugged in later are only found here
         SDL_UpdateGamepads();
         const Uint32 last = SDL_EVENT_FINGER_DOWN - 1, first = SDL_EVENT_JOYSTICK_AXIS_MOTION;
         if (owns_events_)
