@@ -41,6 +41,10 @@ endif()
 # The same one, as a file that the editor can load
 add_library(gamepad MODULE plugin.cpp)
 target_link_libraries(gamepad PRIVATE mujoco_stage_gamepad)
+if(TARGET SDL3-static AND UNIX AND NOT APPLE)
+    # Hide the SDL inside the plugin, which would be mixed with that of a program that has another version
+    target_link_options(gamepad PRIVATE "LINKER:--exclude-libs,libSDL3.a")
+endif()
 set_target_properties(mujoco_stage_gamepad gamepad PROPERTIES
     POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 if(WIN32)
