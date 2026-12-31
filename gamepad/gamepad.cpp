@@ -16,11 +16,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <utility>
 #include <mujoco_stage/Simulator.h>
 #define SDL_MAIN_HANDLED
-#ifdef GAMEPAD_SDL3
 #include <SDL3/SDL.h>
-#else
-#include <SDL.h>
-#endif
 
 using mujoco_stage::Simulator;
 
@@ -39,13 +35,8 @@ constexpr std::array<const char*, 21> BUTTONS = {
     "dpad_up", "dpad_down", "dpad_left", "dpad_right", "misc", "right_paddle_1", "left_paddle_1", "right_paddle_2",
     "left_paddle_2", "touchpad"};
 constexpr std::size_t AXES = 6;
-#ifdef GAMEPAD_SDL3
 static_assert(SDL_GAMEPAD_BUTTON_NORTH == int(BUTTON::NORTH) && SDL_GAMEPAD_BUTTON_DPAD_RIGHT == int(BUTTON::DPAD_RIGHT)
               && SDL_GAMEPAD_BUTTON_TOUCHPAD == int(BUTTON::TOUCHPAD) && SDL_GAMEPAD_AXIS_RIGHT_TRIGGER == int(AXIS::RIGHT_TRIGGER));
-#else
-static_assert(SDL_CONTROLLER_BUTTON_Y == int(BUTTON::NORTH) && SDL_CONTROLLER_BUTTON_DPAD_RIGHT == int(BUTTON::DPAD_RIGHT)
-              && SDL_CONTROLLER_BUTTON_TOUCHPAD == int(BUTTON::TOUCHPAD) && SDL_CONTROLLER_AXIS_TRIGGERRIGHT == int(AXIS::RIGHT_TRIGGER));
-#endif
 
 // What moves the joints in the mode joints: each one goes from -1 to 1
 constexpr std::array<std::pair<const char*, const char*>, 8> CONTROLS = {{
@@ -77,23 +68,14 @@ public:
     {
         SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");  // Ctrl+C still ends the program
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
-#ifdef GAMEPAD_SDL3
         if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
-#else
-        SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");  // by their position, as SDL3
-        if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0)
-#endif
             throw std::runtime_error(std::string("Cannot start the gamepad: ") + SDL_GetError());
     }
 
     ~Controller()
     {
         close();
-#ifdef GAMEPAD_SDL3
         SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
-#else
-        SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
-#endif
     }
 
     Controller(const Controller&) = delete;
@@ -101,51 +83,31 @@ public:
 
     void update()
     {
-#ifdef GAMEPAD_SDL3
         SDL_UpdateGamepads();
         const Uint32 last = SDL_EVENT_FINGER_DOWN - 1, first = SDL_EVENT_JOYSTICK_AXIS_MOTION;
-#else
-        SDL_GameControllerUpdate();
-        const Uint32 last = SDL_FINGERDOWN - 1, first = SDL_JOYAXISMOTION;
-#endif
         if (owns_events_)
             SDL_FlushEvents(first, last);  // nobody else reads them
     }
 
     bool connected() const
     {
-#ifdef GAMEPAD_SDL3
         return pad_ && SDL_GamepadConnected(pad_);
-#else
-        return pad_ && SDL_GameControllerGetAttached(pad_);
-#endif
     }
 
     bool open()
     {
         close();
-#ifdef GAMEPAD_SDL3
         int count = 0;
         SDL_JoystickID* ids = SDL_GetGamepads(&count);
         for (int i = 0; i < count && !pad_; i++)
             pad_ = SDL_OpenGamepad(ids[i]);
         SDL_free(ids);
-#else
-        const int count = SDL_NumJoysticks();
-        for (int i = 0; i < count && !pad_; i++)
-            if (SDL_IsGameController(i))
-                pad_ = SDL_GameControllerOpen(i);
-#endif
         return pad_ != nullptr;
     }
 
     std::string name() const
     {
-#ifdef GAMEPAD_SDL3
         const char* name = SDL_GetGamepadName(pad_);
-#else
-        const char* name = SDL_GameControllerName(pad_);
-#endif
         return name ? name : "Gamepad";
     }
 
@@ -154,18 +116,10 @@ public:
         State state;
         state.connected = true;
         for (std::size_t i = 0; i < BUTTONS.size(); i++)
-#ifdef GAMEPAD_SDL3
             state.buttons[i] = SDL_GetGamepadButton(pad_, static_cast<SDL_GamepadButton>(i));
-#else
-            state.buttons[i] = SDL_GameControllerGetButton(pad_, static_cast<SDL_GameControllerButton>(i)) != 0;
-#endif
         for (std::size_t i = 0; i < AXES; i++)
         {
-#ifdef GAMEPAD_SDL3
             const double value = SDL_GetGamepadAxis(pad_, static_cast<SDL_GamepadAxis>(i));
-#else
-            const double value = SDL_GameControllerGetAxis(pad_, static_cast<SDL_GameControllerAxis>(i));
-#endif
             const bool down = i == static_cast<std::size_t>(AXIS::LEFT_Y) || i == static_cast<std::size_t>(AXIS::RIGHT_Y);
             state.axes[i] = std::clamp((down ? -value : value) / 32767, -1.0, 1.0);
         }
@@ -176,11 +130,7 @@ public:
     {
         const auto level = static_cast<Uint16>(65535 * strength);
         const auto milliseconds = static_cast<Uint32>(1000 * seconds);
-#ifdef GAMEPAD_SDL3
         SDL_RumbleGamepad(pad_, level, level, milliseconds);
-#else
-        SDL_GameControllerRumble(pad_, level, level, milliseconds);
-#endif
     }
 
 private:
@@ -188,20 +138,12 @@ private:
     {
         if (!pad_)
             return;
-#ifdef GAMEPAD_SDL3
         SDL_CloseGamepad(pad_);
-#else
-        SDL_GameControllerClose(pad_);
-#endif
         pad_ = nullptr;
     }
 
     const bool owns_events_;
-#ifdef GAMEPAD_SDL3
     SDL_Gamepad* pad_ = nullptr;
-#else
-    SDL_GameController* pad_ = nullptr;
-#endif
 };
 }  // namespace
 

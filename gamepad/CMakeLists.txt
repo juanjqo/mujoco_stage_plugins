@@ -10,16 +10,13 @@ endif()
 
 find_package(mujoco_stage 2.36.0 REQUIRED)
 
-# Use the SDL of the computer if there is one. Otherwise build SDL3 into the plugin. On macOS, always build it: the system does not have a
-# driver for the wired gamepads of the Xbox 360 kind, and that of Homebrew is built without libusb, which reads them
-if(NOT APPLE)
-    find_package(SDL3 3.2 QUIET CONFIG)
-    if(NOT TARGET SDL3::SDL3)
-        find_package(SDL2 2.0.14 QUIET CONFIG)
-    endif()
-endif()
-if(NOT TARGET SDL3::SDL3 AND NOT TARGET SDL2::SDL2)
+# SDL3 is built into the plugin, also if the computer has it: it is the same version everywhere. On macOS, that of Homebrew is built without
+# libusb, which reads the wired gamepads of the Xbox 360 kind, since the system does not have a driver for them
+if(NOT TARGET SDL3::SDL3)
     include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
     set(SDL_SHARED OFF)
     set(SDL_STATIC ON)
     set(SDL_TEST_LIBRARY OFF)
@@ -45,12 +42,7 @@ endif()
 add_library(mujoco_stage_gamepad STATIC gamepad.cpp)
 target_include_directories(mujoco_stage_gamepad PUBLIC include)
 target_link_libraries(mujoco_stage_gamepad PUBLIC mujoco_stage::mujoco_stage)
-if(TARGET SDL3::SDL3)
-    target_link_libraries(mujoco_stage_gamepad PRIVATE SDL3::SDL3)
-    target_compile_definitions(mujoco_stage_gamepad PRIVATE GAMEPAD_SDL3)
-else()
-    target_link_libraries(mujoco_stage_gamepad PRIVATE SDL2::SDL2)
-endif()
+target_link_libraries(mujoco_stage_gamepad PRIVATE SDL3::SDL3)
 
 # The same one, as a file that the editor can load
 add_library(gamepad MODULE plugin.cpp)

@@ -125,5 +125,5 @@ cmake -S gamepad -B build-gamepad
 cmake --build build-gamepad
 ```
 
-Inside, it uses [SDL](https://libsdl.org), which you do not need to know nor install: on Linux, CMake takes the one of the computer (SDL 3.2 or
-later, or 2.0.14 or later), or downloads it and builds it into the plugin. On macOS it always builds it, with [libusb](https://libusb.info).
+Inside, it uses [SDL3](https://libsdl.org), which you do not need to know nor install: the first time, CMake downloads it (16 MB) and builds it
+into the plugin. On macOS, with [libusb](https://libusb.info).
