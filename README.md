@@ -12,7 +12,7 @@ your program.
 
 ## Build
 
-Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.36.0 or later. On macOS, also install libusb with
+Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.37.0 or later. On macOS, also install libusb with
 [Homebrew](https://brew.sh), which the [gamepad](gamepad) needs:
 
 ```bash

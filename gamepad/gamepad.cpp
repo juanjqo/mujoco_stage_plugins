@@ -14,10 +14,12 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <mutex>
 #include <stdexcept>
 #include <utility>
+#include <mujoco_stage/PluginItem.h>
 #include <mujoco_stage/Simulator.h>
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
 
+using mujoco_stage::PluginDrawing;
 using mujoco_stage::Simulator;
 
 namespace mujoco_stage_plugins
@@ -59,6 +61,64 @@ struct State
     double axis(const AXIS& axis) const { return axes[static_cast<std::size_t>(axis)]; }
     double pair(const BUTTON& positive, const BUTTON& negative) const { return double(pressed(positive)) - double(pressed(negative)); }
 };
+
+/// What the Plugins panel shows: the gamepad seen from above, with what is pressed in color
+PluginDrawing drawing_of(const State& state, const double& dead_zone)
+{
+    using COLOR = PluginDrawing::COLOR;
+    PluginDrawing drawing(160, 100);
+    const COLOR line = state.connected ? COLOR::TEXT : COLOR::DIM;
+    const auto fill = [&](const BUTTON& button) { return state.pressed(button) ? COLOR::ACCENT : COLOR::DIM; };
+    const auto box = [&](const double& x, const double& y, const double& width, const double& height, const double& rounding, const BUTTON& button) {
+        drawing.add_rectangle(x, y, width, height, fill(button), state.pressed(button), rounding);
+    };
+    const auto round = [&](const double& x, const double& y, const double& radius, const BUTTON& button) {
+        drawing.add_circle(x, y, radius, fill(button), state.pressed(button));
+    };
+
+    // The triggers fill from below, and the buttons under them
+    for (const bool right : {false, true})
+    {
+        const double x = right ? 112 : 24, value = std::clamp(state.axis(right ? AXIS::RIGHT_TRIGGER : AXIS::LEFT_TRIGGER), 0.0, 1.0);
+        drawing.add_rectangle(x, 1 + 11*(1 - value), 24, 11*value, COLOR::ACCENT, true, 1);
+        drawing.add_rectangle(x, 1, 24, 11, COLOR::DIM, false, 3);
+        box(x - 2, 14, 28, 5, 2, right ? BUTTON::RIGHT_SHOULDER : BUTTON::LEFT_SHOULDER);
+    }
+    drawing.add_rectangle(8, 22, 144, 62, line, false, 28);
+
+    // The sticks move, and are filled when they are pressed
+    const auto stick = [&](const double& x, const double& y, const AXIS& right, const AXIS& up, const BUTTON& button) {
+        const double dx = state.axis(right), dy = -state.axis(up);
+        const bool moved = std::abs(dx) > dead_zone || std::abs(dy) > dead_zone;
+        drawing.add_circle(x, y, 11, COLOR::DIM);
+        drawing.add_circle(x + 5*dx, y + 5*dy, 6.5, moved || state.pressed(button) ? COLOR::ACCENT : line, state.pressed(button));
+    };
+    stick(34, 42, AXIS::LEFT_X, AXIS::LEFT_Y, BUTTON::LEFT_STICK);
+    stick(101, 66, AXIS::RIGHT_X, AXIS::RIGHT_Y, BUTTON::RIGHT_STICK);
+
+    box(55.5, 55, 7, 7, 1, BUTTON::DPAD_UP);
+    box(55.5, 71, 7, 7, 1, BUTTON::DPAD_DOWN);
+    box(47.5, 63, 7, 7, 1, BUTTON::DPAD_LEFT);
+    box(63.5, 63, 7, 7, 1, BUTTON::DPAD_RIGHT);
+
+    round(126, 51, 4.5, BUTTON::SOUTH);
+    round(135, 42, 4.5, BUTTON::EAST);
+    round(117, 42, 4.5, BUTTON::WEST);
+    round(126, 33, 4.5, BUTTON::NORTH);
+
+    box(62, 39, 8, 4, 2, BUTTON::BACK);
+    round(80, 34, 4, BUTTON::GUIDE);
+    box(90, 39, 8, 4, 2, BUTTON::START);
+    box(74, 46, 12, 5, 1, BUTTON::TOUCHPAD);
+    box(76, 55, 8, 3, 1.5, BUTTON::MISC);
+
+    // Those that are behind
+    box(24, 88, 14, 5, 2, BUTTON::LEFT_PADDLE_1);
+    box(40, 88, 14, 5, 2, BUTTON::LEFT_PADDLE_2);
+    box(106, 88, 14, 5, 2, BUTTON::RIGHT_PADDLE_2);
+    box(122, 88, 14, 5, 2, BUTTON::RIGHT_PADDLE_1);
+    return drawing;
+}
 
 // The only code that uses SDL. In the main thread. The window and its events are those of mujoco_stage
 class Controller
@@ -338,6 +398,9 @@ private:
 
 Gamepad::Gamepad() : impl_(std::make_unique<Impl>())
 {
+    show_drawing("drawing", drawing_of(State(), 0), "What is pressed is in color");
+    show_value("gamepad", "None", "The one that is connected");
+    add_button("Vibrate", "To test it");
     add_choice_setting("mode", "read", {"read", "drive", "joints"},
                        "read: it does not move anything, only your program uses it. drive: the left stick drives two wheels.\n"
                        "joints: each control moves the joint that you choose");
@@ -455,7 +518,11 @@ void Gamepad::update(Simulator& sim)
     }
     if (state.connected && strength > 0 && seconds > 0)
         controller.rumble(strength, seconds);
+    show_drawing("drawing", drawing_of(state, get_setting("dead_zone").as_double()));
+    show_value("gamepad", state.connected ? get_name() : "None");
 }
+
+void Gamepad::button_pressed(Simulator&, const std::string&) { rumble(0.7, 0.3); }
 
 bool Gamepad::has_before_step() const { return true; }
 

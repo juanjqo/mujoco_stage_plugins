@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(mujoco_stage 2.36.0 REQUIRED)
+find_package(mujoco_stage 2.37.0 REQUIRED)
 
 # SDL3 is built into the plugin, also if the computer has it: it is the same version everywhere. On macOS, that of Homebrew is built without
 # libusb, which reads the wired gamepads of the Xbox 360 kind, since the system does not have a driver for them

@@ -88,8 +88,8 @@ target_link_libraries(my_program PRIVATE mujoco_stage_gamepad)
 
 ## Without code
 
-In the editor, load a scene, choose **Plugins > Load plugin...** and open `build/gamepad/libgamepad.so`. Then, in the **Plugins** panel, choose
-the `mode`:
+In the editor, load a scene, choose **Plugins > Load plugin...** and open `build/gamepad/libgamepad.so`. The **Plugins** panel
+draws the gamepad, with what you press in color. Choose there the `mode`:
 
 - **`read`**, at first: it does not move anything.
 - **`drive`**: the left stick drives two wheels. Write the names of their joints in `right_wheel` and `left_wheel`. A positive velocity must

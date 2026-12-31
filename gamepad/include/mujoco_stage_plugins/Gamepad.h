@@ -101,6 +101,7 @@ public:
     void model_changed(mujoco_stage::Simulator& sim) override;
     void setting_changed(mujoco_stage::Simulator& sim, const std::string& name) override;
     void update(mujoco_stage::Simulator& sim) override;
+    void button_pressed(mujoco_stage::Simulator& sim, const std::string& name) override;
     bool has_before_step() const override;
     void before_step(mujoco_stage::Simulator& sim) override;
 
