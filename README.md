@@ -6,7 +6,7 @@ your program.
 
 | Plugin | What it adds | Library |
 |---|---|---|
-| [gamepad](gamepad) | All the buttons, sticks and triggers of a gamepad for your program. It also drives a robot with two wheels or moves joints without code, and vibrates with the hits | [SDL](https://libsdl.org) |
+| [gamepad](gamepad) | All the buttons, sticks and triggers of a gamepad for your program. It also drives a robot with two wheels or moves joints without code, and vibrates with the hits. With [Capy Kart](gamepad#capy-kart), a race of a capybara in its kart | [SDL](https://libsdl.org) |
 | [piano](piano) | A piano that sounds when something pushes its keys, and that also plays songs on its own, with their notes falling on the keys | [miniaudio](https://miniaud.io) |
 | [sound](sound) | The objects sound when they hit each other. Its README is a **tutorial to write a plugin** | [miniaudio](https://miniaud.io) |
 

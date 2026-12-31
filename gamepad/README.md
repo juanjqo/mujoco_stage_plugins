@@ -33,6 +33,38 @@ From the root of this repository, with mujoco_stage installed:
 | `LEFT_SHOULDER`, `RIGHT_SHOULDER` | Slower and faster |
 | Right trigger | Vibrates |
 
+Cappy, the capybara of mujoco_stage, tells how many boxes you moved.
+
+## Capy Kart
+
+![A capybara drives a red kart, with an orange on its head, on a circuit with walls of tires. A panel shows the map and the times](kart/capy_kart.jpg)
+
+```bash
+./build/gamepad/capy_kart
+```
+
+A capybara races in its kart, and you drive it. Without a gamepad, it drives alone, and laps in about 27 s. Can you beat it?
+
+| Control | What it does |
+|---|---|
+| Right trigger, or `SOUTH` | Accelerates |
+| Left trigger, or `EAST` | Brakes, and then goes backwards |
+| Left stick, or the pad with arrows | Turns |
+| `NORTH` | Changes the camera: behind the kart, or what the capybara sees |
+| `WEST` | The capybara drives, or you again |
+| `LEFT_SHOULDER` | Back to the road |
+| `RIGHT_SHOULDER` | Starts again |
+| `START` | Pauses and continues |
+
+The **Plugins** panel has the map and the times, and Cappy comments the race. The gamepad vibrates with the hits, the curbs and the grass.
+
+The kart moves with the physics of MuJoCo: the engine turns its rear wheels, and the friction does the rest. Three things make it easier to drive: at
+high speed it turns less, its wheels do not lock, and a small torque helps it to turn as the wheels say.
+
+- [capy_kart.cpp](kart/capy_kart.cpp): the race is a plugin that uses the gamepad, and drives the kart before each step of the physics.
+- [models/kart.xml](kart/models/kart.xml): the kart and its capybara. The editor can open it, and also the circuit, `models/capy_kart.xml`.
+- [make_models.py](kart/make_models.py): makes the shapes, the images and the circuit. To race on another one, change `POINTS`, and run it.
+
 ## In your program
 
 ```cpp

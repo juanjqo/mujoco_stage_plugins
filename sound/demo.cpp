@@ -50,7 +50,18 @@ int main()
         std::cerr << e.what() << std::endl;
         return 1;
     }
+    sim.set_panel_visible(Simulator::PANEL::ASSISTANT, true);
+    sim.show_assistant_message("Listen! Each pair falls from higher than the previous one, so it hits faster, and sounds louder.",
+                               Simulator::MESSAGE::INFO, Simulator::CAPPY::NEWTON);
     sim.start_simulation();
+    double last_time = 0;
     while (!sim.should_close_window())
+    {
+        const double time = sim.get_simulation_time();
+        if (last_time < 7 && time >= 7)  // also after a reset
+            sim.show_assistant_message("Again? Press Backspace. Or click a box, and pull it with Ctrl + drag.",
+                                       Simulator::MESSAGE::INFO, Simulator::CAPPY::TIPS);
+        last_time = time;
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
 }

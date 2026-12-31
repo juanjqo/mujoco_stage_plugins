@@ -1,0 +1,1465 @@
+<!-- Made by make_models.py: change it there -->
+<mujoco model="capy_kart">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <statistic center="0 0 1" extent="20" meansize="0.3"/>
+  <visual>
+    <global offwidth="1920" offheight="1080"/>
+    <headlight ambient="0.42 0.42 0.45" diffuse="0.15 0.15 0.15" specular="0 0 0"/>
+    <map znear="0.004" zfar="16" shadowclip="2" fogstart="4" fogend="12"/>
+    <quality shadowsize="8192"/>
+    <rgba haze="0.78 0.91 0.98 1"/>
+  </visual>
+
+  <asset>
+    <model name="kart" file="kart.xml"/>
+    <texture name="sky" type="skybox" fileright="sky_right.png" fileleft="sky_left.png" fileup="sky_up.png" filedown="sky_down.png" filefront="sky_front.png" fileback="sky_back.png"/>
+    <texture name="grass" type="2d" file="grass.png"/>
+    <texture name="road" type="2d" file="road.png"/>
+    <texture name="finish" type="2d" file="finish.png"/>
+    <texture name="banner" type="2d" file="banner.png"/>
+    <material name="grass" texture="grass" texrepeat="0.125 0.125" texuniform="true" specular="0" shininess="0"/>
+    <material name="road" texture="road" specular="0.05" shininess="0.1"/>
+    <material name="finish" texture="finish" specular="0" shininess="0"/>
+    <material name="banner" texture="banner" specular="0" shininess="0" emission="0.25"/>
+    <material name="white" rgba="0.95 0.95 0.95 1" specular="0.2" shininess="0.3"/>
+    <material name="red" rgba="0.90 0.14 0.12 1" specular="0.2" shininess="0.3"/>
+    <material name="dark" rgba="0.10 0.10 0.12 1" specular="0.3" shininess="0.4"/>
+    <material name="tire" rgba="0.12 0.12 0.13 1" specular="0.1" shininess="0.1"/>
+    <material name="cone" rgba="1 0.42 0.06 1" specular="0.2" shininess="0.3"/>
+    <material name="sand" rgba="0.88 0.79 0.55 1" specular="0" shininess="0"/>
+    <material name="water" rgba="0.22 0.62 0.82 1" specular="0.6" shininess="0.8" reflectance="0.15"/>
+    <material name="fur" rgba="0.60 0.40 0.24 1" specular="0.05" shininess="0.1"/>
+    <material name="nose" rgba="0.27 0.17 0.12 1" specular="0.3" shininess="0.4"/>
+    <material name="eye" rgba="0.04 0.03 0.03 1" specular="1" shininess="1"/>
+    <material name="orange" rgba="1 0.60 0.08 1" specular="0.3" shininess="0.4"/>
+    <material name="leaf" rgba="0.25 0.58 0.20 1" specular="0.1" shininess="0.1"/>
+    <material name="wood" rgba="0.45 0.30 0.19 1" specular="0" shininess="0"/>
+    <material name="leaves_0" rgba="0.24 0.55 0.21 1" specular="0" shininess="0"/>
+    <material name="leaves_1" rgba="0.33 0.64 0.24 1" specular="0" shininess="0"/>
+    <material name="leaves_2" rgba="0.18 0.48 0.26 1" specular="0" shininess="0"/>
+    <material name="hill_0" rgba="0.42 0.69 0.33 1" specular="0" shininess="0"/>
+    <material name="hill_1" rgba="0.36 0.62 0.36 1" specular="0" shininess="0"/>
+    <mesh name="road" file="road.obj" inertia="shell"/>
+    <mesh name="lines" file="lines.obj" inertia="shell"/>
+    <mesh name="dashes" file="dashes.obj" inertia="shell"/>
+    <mesh name="curbs_red" file="curbs_red.obj" inertia="shell"/>
+    <mesh name="curbs_white" file="curbs_white.obj" inertia="shell"/>
+    <mesh name="banner" vertex="0 5.25 -0.62  0 -5.25 -0.62  0 -5.25 0.62  0 5.25 0.62  0.01 0 0" face="0 1 2  0 2 3" texcoord="0 1  1 1  1 0  0 0  0 0" inertia="shell"/>
+    <mesh name="tires" file="tires.obj"/>
+    <mesh name="cone" file="cone.obj"/>
+    <mesh name="cone_stripe" file="cone_stripe.obj"/>
+    <mesh name="tree_0" file="tree.obj"/>
+    <mesh name="tree_1" file="tree.obj" scale="0.85 0.85 1.25"/>
+    <mesh name="tree_2" file="tree.obj" scale="1.2 1.1 0.9"/>
+    <mesh name="capybara_loaf" file="capybara_loaf.obj"/>
+    <mesh name="capybara_head_far" file="capybara_head_far.obj"/>
+    <mesh name="capybara_nose" file="capybara_nose.obj"/>
+  </asset>
+
+  <default>
+    <default class="hud">
+      <site size="0.001" rgba="0 0 0 0" group="4"/>
+    </default>
+    <default class="look">
+      <geom contype="0" conaffinity="0" group="1" mass="0"/>
+    </default>
+    <default class="ground">
+      <geom contype="0" conaffinity="0" group="1" mass="0" castshadow="false"/>
+    </default>
+    <default class="wall">
+      <geom type="mesh" contype="0" conaffinity="0" group="1"/>
+    </default>
+    <default class="wall_hit">
+      <geom type="cylinder" friction="0.1" priority="2" solref="0.03 0.7" group="3"/>
+    </default>
+    <default class="cone">
+      <geom type="mesh" mesh="cone" material="cone" mass="1.5" friction="0.6"/>
+    </default>
+    <default class="cone_stripe">
+      <geom type="mesh" mesh="cone_stripe" material="white" contype="0" conaffinity="0" group="1" mass="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <frame pos="-9.009 -30.451 0" euler="0 0 0.55">
+      <attach model="kart" prefix="kart_"/>
+    </frame>
+    <body name="chase" mocap="true" pos="0 0 2">
+      <camera name="chase" fovy="60"/>
+      <site name="chase_message" class="hud" pos="0 0.2 -1"/>
+      <site name="chase_race" class="hud" pos="0 0.48 -1"/>
+      <site name="chase_speed" class="hud" pos="0.36 -0.50 -1"/>
+    </body>
+    <geom name="ground" type="plane" castshadow="false" size="0 0 1" friction="1.35" group="3"/>
+    <geom class="ground" name="grass" type="plane" size="260 260 1" pos="0 0 -0.03" material="grass"/>
+    <geom class="ground" name="road" type="mesh" mesh="road" material="road"/>
+    <geom class="ground" name="lines" type="mesh" mesh="lines" material="white"/>
+    <geom class="ground" name="dashes" type="mesh" mesh="dashes" material="white"/>
+    <geom class="ground" name="curbs_red" type="mesh" mesh="curbs_red" material="red"/>
+    <geom class="ground" name="curbs_white" type="mesh" mesh="curbs_white" material="white"/>
+    <body name="cone_0" pos="40.41 -13.28 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_1" pos="40.20 -11.65 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_2" pos="39.70 -10.42 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_3" pos="38.55 -8.97 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_4" pos="27.99 8.52 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_5" pos="26.23 10.78 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_6" pos="26.52 15.13 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_7" pos="29.01 17.94 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_8" pos="33.06 31.05 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_9" pos="35.30 33.80 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_10" pos="35.32 38.24 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_11" pos="32.76 40.57 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_12" pos="-9.75 22.14 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_13" pos="-11.13 21.34 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_14" pos="-12.52 20.95 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_15" pos="-14.56 20.94 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_16" pos="-18.19 22.16 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_17" pos="-18.95 22.67 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_18" pos="-19.81 23.42 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_19" pos="-20.52 24.30 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_20" pos="-35.04 29.28 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_21" pos="-35.84 30.20 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_22" pos="-37.08 31.03 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_23" pos="-38.77 31.65 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_24" pos="-42.31 31.85 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_25" pos="-44.00 31.43 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_26" pos="-45.31 30.72 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <body name="cone_27" pos="-46.70 29.38 0">
+      <freejoint/>
+      <geom class="cone"/>
+      <geom class="cone_stripe"/>
+    </body>
+    <geom class="wall" mesh="tires" material="tire" pos="35.81 -36.69 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="35.81 -36.69 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="37.01 -36.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.01 -36.26 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="37.62 -36.02 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.62 -36.02 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="38.22 -35.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="38.22 -35.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="38.83 -35.51 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="38.83 -35.51 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="39.43 -35.23 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.43 -35.23 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="40.03 -34.94 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="40.03 -34.94 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="40.63 -34.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="40.63 -34.63 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="41.23 -34.30 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.23 -34.30 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.82 -33.96 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.82 -33.96 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="42.41 -33.60 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.41 -33.60 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="42.99 -33.21 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.99 -33.21 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="43.57 -32.81 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.57 -32.81 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="44.14 -32.39 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.14 -32.39 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="44.71 -31.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.71 -31.95 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="45.26 -31.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.26 -31.48 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="45.81 -31.00 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.81 -31.00 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="46.34 -30.49 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.34 -30.49 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="46.86 -29.96 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.86 -29.96 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.37 -29.41 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.37 -29.41 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.87 -28.83 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.87 -28.83 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.34 -28.24 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.34 -28.24 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="48.79 -27.64 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.79 -27.64 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="49.22 -27.02 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="49.22 -27.02 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="49.63 -26.40 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="49.63 -26.40 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="50.02 -25.76 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.02 -25.76 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="50.38 -25.11 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.38 -25.11 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="50.73 -24.46 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.73 -24.46 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="51.05 -23.79 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.05 -23.79 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="51.36 -23.12 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.36 -23.12 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="51.64 -22.44 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.64 -22.44 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="51.90 -21.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.90 -21.75 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="52.15 -21.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.15 -21.06 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="52.37 -20.35 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.37 -20.35 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.58 -19.64 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.58 -19.64 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.76 -18.93 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.76 -18.93 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.92 -18.21 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.92 -18.21 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="53.06 -17.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.06 -17.48 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="53.17 -16.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.17 -16.75 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.27 -16.01 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.27 -16.01 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.34 -15.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.34 -15.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.39 -14.51 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.39 -14.51 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="53.41 -13.76 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.41 -13.76 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="53.41 -13.00 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.41 -13.00 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.38 -12.24 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.38 -12.24 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.32 -11.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.32 -11.48 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="53.23 -10.71 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.23 -10.71 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="53.12 -9.94 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="53.12 -9.94 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="52.97 -9.17 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.97 -9.17 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.78 -8.40 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.78 -8.40 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.57 -7.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.57 -7.63 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="52.31 -6.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.31 -6.86 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="52.02 -6.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="52.02 -6.09 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="51.70 -5.34 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.70 -5.34 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="51.34 -4.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="51.34 -4.62 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="50.95 -3.92 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.95 -3.92 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="50.55 -3.24 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.55 -3.24 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="50.11 -2.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="50.11 -2.59 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="49.66 -1.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="49.66 -1.97 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="49.19 -1.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="49.19 -1.37 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.71 -0.80 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.71 -0.80 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.21 -0.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.21 -0.26 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="47.70 0.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.70 0.27 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="47.17 0.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.17 0.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="46.64 1.25 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.64 1.25 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="46.10 1.70 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.10 1.70 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="45.56 2.14 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.56 2.14 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="45.01 2.56 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.01 2.56 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="44.45 2.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.45 2.97 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="43.89 3.35 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.89 3.35 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="43.32 3.72 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.32 3.72 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="42.75 4.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.75 4.08 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="42.18 4.42 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.18 4.42 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="41.61 4.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.61 4.75 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.03 5.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.03 5.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="40.46 5.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="40.46 5.37 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="39.88 5.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.88 5.66 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="39.30 5.94 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.30 5.94 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="26.15 -5.05 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="26.15 -5.05 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="25.03 -4.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="25.03 -4.57 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="23.88 -4.04 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="23.88 -4.04 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="23.29 -3.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="23.29 -3.75 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="22.69 -3.44 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="22.69 -3.44 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="22.09 -3.10 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="22.09 -3.10 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="21.49 -2.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="21.49 -2.75 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="20.88 -2.36 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="20.88 -2.36 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="20.27 -1.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="20.27 -1.95 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="19.65 -1.50 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="19.65 -1.50 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="19.05 -1.01 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="19.05 -1.01 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="18.44 -0.49 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="18.44 -0.49 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="17.85 0.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="17.85 0.08 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="17.27 0.69 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="17.27 0.69 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="16.71 1.34 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="16.71 1.34 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="16.17 2.04 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="16.17 2.04 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="15.67 2.79 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="15.67 2.79 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="15.21 3.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="15.21 3.57 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="14.80 4.36 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.80 4.36 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="14.43 5.16 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.43 5.16 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="14.12 5.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.12 5.97 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.85 6.78 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.85 6.78 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.63 7.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.63 7.59 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.44 8.41 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.44 8.41 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="13.29 9.22 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.29 9.22 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="13.18 10.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.18 10.03 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.10 10.84 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.10 10.84 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.06 11.65 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.06 11.65 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.04 12.46 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.04 12.46 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="13.06 13.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.06 13.27 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="13.11 14.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.11 14.07 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.19 14.87 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.19 14.87 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.30 15.67 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.30 15.67 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.44 16.47 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.44 16.47 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="13.61 17.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.61 17.26 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="13.82 18.04 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.82 18.04 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="14.05 18.82 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.05 18.82 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="14.32 19.60 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.32 19.60 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="14.62 20.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.62 20.37 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="14.95 21.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="14.95 21.13 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="15.32 21.89 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="15.32 21.89 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="15.73 22.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="15.73 22.63 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="16.18 23.36 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="16.18 23.36 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="16.66 24.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="16.66 24.08 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="17.19 24.79 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="17.19 24.79 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="17.77 25.47 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="17.77 25.47 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="18.39 26.14 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="18.39 26.14 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="19.05 26.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="19.05 26.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="19.73 27.36 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="19.73 27.36 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="20.43 27.89 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="20.43 27.89 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="21.12 28.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="21.12 28.37 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="21.81 28.80 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="21.81 28.80 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="22.49 29.19 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="22.49 29.19 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="23.16 29.55 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="23.16 29.55 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="23.82 29.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="23.82 29.86 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="24.46 30.15 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="24.46 30.15 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="25.09 30.42 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="25.09 30.42 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="25.70 30.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="25.70 30.66 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="26.86 31.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="26.86 31.09 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="27.94 31.46 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="27.94 31.46 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="28.94 31.79 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="28.94 31.79 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="29.83 32.10 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="29.83 32.10 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="33.77 17.38 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="33.77 17.38 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="34.83 17.74 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="34.83 17.74 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="35.97 18.15 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="35.97 18.15 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="36.57 18.38 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="36.57 18.38 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="37.19 18.64 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.19 18.64 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="37.82 18.91 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.82 18.91 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="38.47 19.22 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="38.47 19.22 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="39.13 19.55 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.13 19.55 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="39.81 19.93 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.81 19.93 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="40.49 20.34 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="40.49 20.34 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.18 20.80 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.18 20.80 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.88 21.31 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.88 21.31 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="42.56 21.87 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.56 21.87 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="43.24 22.49 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.24 22.49 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="43.88 23.16 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.88 23.16 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="44.48 23.85 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.48 23.85 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="45.03 24.56 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.03 24.56 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="45.53 25.29 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.53 25.29 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="45.99 26.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.99 26.03 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="46.41 26.78 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.41 26.78 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="46.78 27.54 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.78 27.54 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.12 28.31 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.12 28.31 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="47.42 29.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.42 29.09 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="47.69 29.88 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.69 29.88 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.92 30.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.92 30.66 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.12 31.46 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.12 31.46 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.29 32.25 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.29 32.25 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="48.42 33.05 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.42 33.05 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="48.53 33.85 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.53 33.85 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.60 34.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.60 34.66 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.64 35.47 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.64 35.47 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.65 36.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.65 36.27 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="48.63 37.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.63 37.08 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="48.58 37.90 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.58 37.90 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.49 38.71 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.49 38.71 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.37 39.52 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.37 39.52 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="48.21 40.33 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.21 40.33 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="48.02 41.15 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="48.02 41.15 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="47.78 41.96 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.78 41.96 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.50 42.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.50 42.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="47.18 43.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="47.18 43.57 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="46.81 44.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.81 44.37 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="46.39 45.15 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="46.39 45.15 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="45.94 45.90 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.94 45.90 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="45.45 46.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="45.45 46.62 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="44.93 47.31 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.93 47.31 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="44.37 47.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="44.37 47.95 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="43.80 48.56 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.80 48.56 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="43.20 49.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="43.20 49.13 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="42.58 49.67 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="42.58 49.67 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.95 50.17 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.95 50.17 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="41.30 50.64 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="41.30 50.64 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="40.65 51.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="40.65 51.07 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="39.98 51.47 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.98 51.47 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="39.31 51.83 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="39.31 51.83 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="38.63 52.17 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="38.63 52.17 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="37.95 52.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.95 52.48 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="37.26 52.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="37.26 52.77 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="36.58 53.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="36.58 53.03 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="35.89 53.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="35.89 53.27 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="35.19 53.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="35.19 53.48 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="34.50 53.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="34.50 53.68 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="33.81 53.85 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="33.81 53.85 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="33.12 54.00 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="33.12 54.00 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="32.42 54.14 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="32.42 54.14 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="31.73 54.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="31.73 54.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="31.04 54.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="31.04 54.37 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="30.35 54.45 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="30.35 54.45 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="29.66 54.53 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="29.66 54.53 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="28.97 54.58 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="28.97 54.58 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="28.28 54.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="28.28 54.63 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="27.60 54.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="27.60 54.66 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="26.92 54.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="26.92 54.68 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="26.24 54.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="26.24 54.68 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="25.56 54.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="25.56 54.68 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="13.29 52.38 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="13.29 52.38 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="12.68 52.14 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="12.68 52.14 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="12.07 51.89 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="12.07 51.89 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="11.47 51.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="11.47 51.62 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="10.87 51.35 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="10.87 51.35 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="10.29 51.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="10.29 51.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="9.70 50.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="9.70 50.75 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="9.13 50.44 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="9.13 50.44 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="8.55 50.11 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="8.55 50.11 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="7.99 49.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="7.99 49.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="7.44 49.41 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="7.44 49.41 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="6.89 49.04 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="6.89 49.04 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="6.35 48.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="6.35 48.66 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="5.81 48.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="5.81 48.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="5.29 47.85 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="5.29 47.85 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="4.78 47.42 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="4.78 47.42 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="4.27 46.99 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="4.27 46.99 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="3.78 46.53 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="3.78 46.53 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="3.29 46.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="3.29 46.07 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="2.82 45.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="2.82 45.59 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="2.36 45.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="2.36 45.09 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="1.91 44.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="1.91 44.59 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="1.49 44.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="1.49 44.08 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="1.08 43.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="1.08 43.57 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="0.68 43.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="0.68 43.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-0.05 42.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-0.05 42.03 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-0.73 41.00 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-0.73 41.00 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-1.36 39.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-1.36 39.97 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-1.95 38.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-1.95 38.95 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-2.49 37.94 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-2.49 37.94 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="4.12 18.22 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="4.12 18.22 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="3.75 17.69 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="3.75 17.69 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="3.36 17.16 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="3.36 17.16 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="2.95 16.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="2.95 16.63 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="2.54 16.11 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="2.54 16.11 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="2.10 15.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="2.10 15.59 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="1.66 15.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="1.66 15.08 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="1.19 14.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="1.19 14.57 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="0.71 14.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="0.71 14.07 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="0.21 13.58 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="0.21 13.58 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-0.31 13.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-0.31 13.09 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-0.85 12.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-0.85 12.62 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-1.42 12.16 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-1.42 12.16 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-2.00 11.71 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-2.00 11.71 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-2.61 11.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-2.61 11.27 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-3.24 10.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-3.24 10.86 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-3.89 10.46 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-3.89 10.46 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-4.57 10.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-4.57 10.08 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-5.27 9.72 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-5.27 9.72 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-5.99 9.39 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-5.99 9.39 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-6.74 9.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-6.74 9.09 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-7.50 8.82 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-7.50 8.82 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-8.29 8.58 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-8.29 8.58 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-9.08 8.38 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-9.08 8.38 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-9.86 8.21 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-9.86 8.21 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-10.65 8.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-10.65 8.08 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-11.44 7.98 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-11.44 7.98 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-12.22 7.92 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-12.22 7.92 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-13.00 7.88 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-13.00 7.88 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-13.78 7.88 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-13.78 7.88 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-14.56 7.90 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-14.56 7.90 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-15.33 7.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-15.33 7.95 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-16.10 8.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-16.10 8.03 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-16.86 8.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-16.86 8.13 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-17.61 8.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-17.61 8.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-18.36 8.42 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-18.36 8.42 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-19.11 8.60 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-19.11 8.60 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-19.85 8.81 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-19.85 8.81 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-20.58 9.04 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-20.58 9.04 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-21.30 9.30 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-21.30 9.30 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-22.02 9.58 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-22.02 9.58 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-22.72 9.88 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-22.72 9.88 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-23.42 10.22 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-23.42 10.22 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-24.11 10.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-24.11 10.57 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-24.79 10.96 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-24.79 10.96 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-25.45 11.37 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-25.45 11.37 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-26.11 11.80 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-26.11 11.80 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-26.75 12.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-26.75 12.27 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-27.38 12.76 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-27.38 12.76 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-27.99 13.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-27.99 13.27 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-28.59 13.82 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-28.59 13.82 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-29.16 14.39 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-29.16 14.39 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-29.72 15.00 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-29.72 15.00 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-30.25 15.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-30.25 15.62 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-30.73 16.24 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-30.73 16.24 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-31.19 16.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.19 16.86 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-31.60 17.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.60 17.48 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-31.99 18.10 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.99 18.10 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-32.35 18.71 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-32.35 18.71 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-32.68 19.31 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-32.68 19.31 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-32.99 19.90 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-32.99 19.90 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-33.28 20.48 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-33.28 20.48 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-33.81 21.60 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-33.81 21.60 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-34.28 22.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.28 22.66 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-34.71 23.66 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.71 23.66 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-21.35 31.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-21.35 31.07 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-21.82 32.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-21.82 32.13 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-22.35 33.24 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-22.35 33.24 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-22.64 33.81 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-22.64 33.81 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-22.95 34.40 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-22.95 34.40 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-23.28 34.99 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-23.28 34.99 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-23.64 35.60 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-23.64 35.60 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-24.03 36.21 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-24.03 36.21 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-24.45 36.83 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-24.45 36.83 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-24.91 37.44 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-24.91 37.44 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-25.41 38.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-25.41 38.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-25.95 38.67 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-25.95 38.67 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-26.52 39.28 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-26.52 39.28 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-27.14 39.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-27.14 39.86 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-27.78 40.41 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-27.78 40.41 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-28.44 40.92 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-28.44 40.92 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-29.11 41.40 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-29.11 41.40 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-29.80 41.84 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-29.80 41.84 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-30.50 42.25 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-30.50 42.25 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-31.21 42.63 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.21 42.63 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-31.93 42.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.93 42.97 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-32.65 43.29 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-32.65 43.29 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-33.38 43.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-33.38 43.57 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-34.12 43.83 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.12 43.83 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-34.87 44.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.87 44.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-35.62 44.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-35.62 44.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-36.37 44.43 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-36.37 44.43 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-37.13 44.58 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-37.13 44.58 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-37.89 44.70 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-37.89 44.70 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-38.65 44.80 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-38.65 44.80 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-39.42 44.87 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-39.42 44.87 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-40.19 44.91 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-40.19 44.91 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-40.96 44.93 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-40.96 44.93 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-41.73 44.92 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-41.73 44.92 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-42.50 44.89 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-42.50 44.89 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-43.27 44.82 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-43.27 44.82 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-44.05 44.73 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-44.05 44.73 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-44.82 44.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-44.82 44.62 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-45.59 44.47 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-45.59 44.47 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-46.35 44.29 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-46.35 44.29 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-47.12 44.08 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-47.12 44.08 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-47.88 43.85 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-47.88 43.85 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-48.64 43.57 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-48.64 43.57 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-49.39 43.27 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-49.39 43.27 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-50.14 42.93 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-50.14 42.93 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-50.87 42.55 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-50.87 42.55 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-51.58 42.15 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-51.58 42.15 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-52.27 41.71 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-52.27 41.71 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-52.93 41.26 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-52.93 41.26 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-53.56 40.78 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-53.56 40.78 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-54.17 40.28 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-54.17 40.28 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-54.75 39.76 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-54.75 39.76 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-55.31 39.23 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-55.31 39.23 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-55.84 38.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-55.84 38.68 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-56.34 38.11 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-56.34 38.11 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-56.83 37.54 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-56.83 37.54 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-57.28 36.95 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-57.28 36.95 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-57.72 36.35 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-57.72 36.35 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-58.13 35.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-58.13 35.75 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-58.52 35.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-58.52 35.13 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-58.89 34.51 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-58.89 34.51 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-59.24 33.88 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-59.24 33.88 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-59.56 33.25 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-59.56 33.25 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-59.87 32.62 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-59.87 32.62 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-60.17 31.97 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-60.17 31.97 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-60.44 31.33 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-60.44 31.33 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-60.69 30.68 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-60.69 30.68 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-60.93 30.03 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-60.93 30.03 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-61.16 29.38 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-61.16 29.38 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-61.36 28.72 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-61.36 28.72 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-61.55 28.06 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-61.55 28.06 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-61.73 27.40 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-61.73 27.40 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-61.89 26.75 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-61.89 26.75 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-62.04 26.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-62.04 26.09 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-62.17 25.43 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-62.17 25.43 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-62.29 24.77 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-62.29 24.77 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-62.39 24.11 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-62.39 24.11 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-62.48 23.45 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-62.48 23.45 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-43.50 -32.56 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-43.50 -32.56 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-42.98 -32.96 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-42.98 -32.96 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-42.45 -33.35 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-42.45 -33.35 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-41.92 -33.73 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-41.92 -33.73 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-41.37 -34.09 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-41.37 -34.09 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-40.81 -34.45 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-40.81 -34.45 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-40.24 -34.79 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-40.24 -34.79 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-39.66 -35.13 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-39.66 -35.13 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-39.08 -35.45 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-39.08 -35.45 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-38.48 -35.76 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-38.48 -35.76 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-37.88 -36.05 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-37.88 -36.05 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-37.27 -36.33 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-37.27 -36.33 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-36.66 -36.59 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-36.66 -36.59 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-36.06 -36.84 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-36.06 -36.84 0.4"/>
+    <geom class="wall" mesh="tires" material="white" pos="-35.45 -37.07 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-35.45 -37.07 0.4"/>
+    <geom class="wall" mesh="tires" material="red" pos="-34.84 -37.29 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.84 -37.29 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-34.23 -37.49 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-34.23 -37.49 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-33.01 -37.86 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-33.01 -37.86 0.4"/>
+    <geom class="wall" mesh="tires" material="tire" pos="-31.80 -38.18 0"/>
+    <geom class="wall_hit" size="0.32 0.4" pos="-31.80 -38.18 0.4"/>
+    <body name="arch" pos="-5.00 -32.00 0" euler="0 0 0.55">
+      <geom class="ground" type="plane" size="0.6 3.68 1" material="finish" pos="0 0 0.009"/>
+      <geom type="cylinder" size="0.16 2.2" pos="0 5.3 2.2" material="white" friction="0.1"/>
+      <geom class="look" type="sphere" size="0.28" pos="0 5.3 4.5" material="red"/>
+      <geom type="cylinder" size="0.16 2.2" pos="0 -5.3 2.2" material="white" friction="0.1"/>
+      <geom class="look" type="sphere" size="0.28" pos="0 -5.3 4.5" material="red"/>
+      <geom class="look" type="box" size="0.12 5.3 0.02" pos="0 0 3.2" material="dark"/>
+      <geom class="look" type="mesh" mesh="banner" pos="-0.13 0 3.85" material="banner"/>
+      <geom class="look" type="mesh" mesh="banner" pos="0.13 0 3.85" euler="0 0 180" material="banner"/>
+      <geom class="look" type="box" size="0.12 5.25 0.62" pos="0 0 3.85" material="dark"/>
+      <geom class="look" type="box" size="0.1 0.95 0.3" pos="-0.1 0 2.85" material="dark"/>
+      <site name="lamp_0" class="hud" pos="-0.22 0.58 2.85"/>
+      <site name="lamp_1" class="hud" pos="-0.22 0.00 2.85"/>
+      <site name="lamp_2" class="hud" pos="-0.22 -0.58 2.85"/>
+    </body>
+    <geom class="ground" type="ellipsoid" size="9.6 6.6 0.05" pos="-22.0 -8.0 -0.03" material="sand"/>
+    <geom class="ground" type="ellipsoid" size="8.8 5.8 0.05" pos="-22.0 -8.0 -0.01" material="water"/>
+    <body pos="-24.50 -7.50 -0.22" euler="0 0 -60">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="-21.80 -9.60 -0.22" euler="0 0 -110">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-18.80 -7.10 -0.22" euler="0 0 200">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="-27.00 -9.80 -0.22" euler="0 0 20">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-16.80 -9.20 -0.22" euler="0 0 150">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <geom class="look" type="sphere" size="0.09" pos="-19.33 -7.00 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-20.45 -10.89 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-18.50 -6.53 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-24.54 -7.79 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-22.21 -9.34 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-25.57 -6.18 0.05" material="orange"/>
+    <geom class="look" type="sphere" size="0.09" pos="-26.44 -6.71 0.05" material="orange"/>
+    <body pos="-16.86 -24.14 0.00" euler="0 0 -99">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="-15.52 -39.67 0.00" euler="0 0 93">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="-13.02 -24.13 0.00" euler="0 0 -98">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-11.40 -39.93 0.00" euler="0 0 105">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-9.59 -24.38 0.00" euler="0 0 -108">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-7.89 -39.16 0.00" euler="0 0 86">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="-0.51 -24.08 0.00" euler="0 0 -102">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="0.99 -39.00 0.00" euler="0 0 112">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="2.52 -25.08 0.00" euler="0 0 -77">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="3.98 -39.54 0.00" euler="0 0 114">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="7.02 -24.33 0.00" euler="0 0 -75">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="8.49 -39.79 0.00" euler="0 0 97">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+    </body>
+    <body pos="11.47 -25.19 0.00" euler="0 0 -82">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <body pos="13.05 -39.81 0.00" euler="0 0 92">
+      <geom class="look" type="mesh" mesh="capybara_loaf" material="fur" pos="0.00 0.00 0.00"/>
+      <geom class="look" type="mesh" mesh="capybara_head_far" material="fur" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="mesh" mesh="capybara_nose" material="nose" pos="0.36 0.00 0.50"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.026" pos="0.475 -0.112 0.745" material="eye"/>
+      <geom class="look" type="sphere" size="0.008" pos="0.489 -0.129 0.757" material="white"/>
+      <geom class="look" type="sphere" size="0.075" pos="0.34 0 0.88" material="orange"/>
+      <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="0.32 0.01 0.957" euler="0 -20 30" material="leaf"/>
+    </body>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="4.54 -5.27 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="4.54 -5.27 3.14" euler="0 0 65" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.35" pos="5.31 61.05 1.32" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="5.31 61.05 3.60" euler="0 0 61" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.39" pos="64.50 23.22 1.36" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="64.50 23.22 3.68" euler="0 0 283" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.08" pos="38.52 -49.22 1.05" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="38.52 -49.22 3.06" euler="0 0 70" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.15" pos="-47.29 53.11 1.12" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-47.29 53.11 3.21" euler="0 0 177" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="47.39 66.66 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="47.39 66.66 3.15" euler="0 0 196" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.18" pos="26.01 -49.50 1.15" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="26.01 -49.50 3.26" euler="0 0 212" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="-20.51 -53.60 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-20.51 -53.60 3.14" euler="0 0 267" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.17" pos="56.32 -6.12 1.14" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="56.32 -6.12 3.24" euler="0 0 173" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.38" pos="58.11 15.50 1.35" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="58.11 15.50 3.66" euler="0 0 303" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.25" pos="-7.35 -12.51 1.22" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-7.35 -12.51 3.40" euler="0 0 114" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.30" pos="-63.60 0.17 1.27" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-63.60 0.17 3.49" euler="0 0 32" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.15" pos="59.66 -25.08 1.12" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="59.66 -25.08 3.20" euler="0 0 122" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.28" pos="60.42 -40.07 1.25" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="60.42 -40.07 3.47" euler="0 0 318" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.36" pos="69.78 -37.83 1.33" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="69.78 -37.83 3.62" euler="0 0 19" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.05" pos="35.23 63.15 1.02" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="35.23 63.15 3.01" euler="0 0 23" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.28" pos="-17.22 51.66 1.25" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-17.22 51.66 3.47" euler="0 0 146" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.05" pos="50.86 15.75 1.02" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="50.86 15.75 3.00" euler="0 0 123" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.27" pos="20.12 -14.90 1.24" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="20.12 -14.90 3.43" euler="0 0 283" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.35" pos="-7.61 -52.66 1.32" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-7.61 -52.66 3.60" euler="0 0 230" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.30" pos="16.70 -6.38 1.27" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="16.70 -6.38 3.50" euler="0 0 28" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.10" pos="49.92 55.35 1.07" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="49.92 55.35 3.09" euler="0 0 42" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.20" pos="28.22 -54.54 1.17" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="28.22 -54.54 3.30" euler="0 0 157" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="4.62 -20.47 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="4.62 -20.47 3.15" euler="0 0 195" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.27" pos="55.20 56.16 1.24" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="55.20 56.16 3.44" euler="0 0 321" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.05" pos="58.26 -32.24 1.02" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="58.26 -32.24 3.01" euler="0 0 307" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="68.12 -26.02 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="68.12 -26.02 3.14" euler="0 0 216" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.36" pos="-6.89 48.26 1.33" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-6.89 48.26 3.61" euler="0 0 167" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.25" pos="56.52 7.34 1.22" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="56.52 7.34 3.39" euler="0 0 69" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.06" pos="-4.44 61.75 1.03" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-4.44 61.75 3.02" euler="0 0 239" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.23" pos="-58.38 45.01 1.20" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-58.38 45.01 3.36" euler="0 0 138" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.35" pos="32.09 -47.94 1.32" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="32.09 -47.94 3.61" euler="0 0 178" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.29" pos="-51.28 70.26 1.26" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-51.28 70.26 3.48" euler="0 0 317" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.17" pos="-44.68 -49.92 1.14" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-44.68 -49.92 3.23" euler="0 0 166" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.38" pos="-15.48 63.71 1.35" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-15.48 63.71 3.66" euler="0 0 16" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.05" pos="60.61 -13.75 1.02" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="60.61 -13.75 3.00" euler="0 0 161" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.14" pos="-74.87 50.18 1.11" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-74.87 50.18 3.17" euler="0 0 80" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.16" pos="17.81 -50.01 1.13" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="17.81 -50.01 3.21" euler="0 0 93" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.16" pos="55.51 33.05 1.13" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="55.51 33.05 3.23" euler="0 0 44" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.15" pos="-43.02 20.80 1.12" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-43.02 20.80 3.21" euler="0 0 124" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.07" pos="40.45 65.80 1.04" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="40.45 65.80 3.05" euler="0 0 273" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.32" pos="-5.31 -2.04 1.29" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-5.31 -2.04 3.53" euler="0 0 25" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.21" pos="64.12 65.75 1.18" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="64.12 65.75 3.33" euler="0 0 98" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.34" pos="0.49 58.92 1.31" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="0.49 58.92 3.58" euler="0 0 65" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.30" pos="52.46 -40.43 1.27" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="52.46 -40.43 3.50" euler="0 0 109" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.06" pos="-61.43 -45.06 1.03" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-61.43 -45.06 3.01" euler="0 0 20" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="61.70 43.38 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="61.70 43.38 3.13" euler="0 0 312" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.08" pos="66.53 10.33 1.05" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="66.53 10.33 3.05" euler="0 0 214" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.30" pos="45.11 -37.30 1.27" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="45.11 -37.30 3.50" euler="0 0 143" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.13" pos="-28.31 67.83 1.10" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-28.31 67.83 3.15" euler="0 0 56" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.09" pos="-70.49 -47.85 1.06" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-70.49 -47.85 3.08" euler="0 0 281" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.17" pos="-72.33 -32.97 1.14" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-72.33 -32.97 3.24" euler="0 0 151" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.06" pos="62.40 -49.56 1.03" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="62.40 -49.56 3.03" euler="0 0 135" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.26" pos="5.36 -45.12 1.23" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="5.36 -45.12 3.43" euler="0 0 109" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.30" pos="-72.31 -39.29 1.27" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-72.31 -39.29 3.50" euler="0 0 212" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.17" pos="-73.64 -21.15 1.14" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-73.64 -21.15 3.24" euler="0 0 70" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.07" pos="-78.81 -22.69 1.04" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-78.81 -22.69 3.03" euler="0 0 199" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.32" pos="-39.94 55.27 1.29" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-39.94 55.27 3.53" euler="0 0 135" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.07" pos="-54.95 -42.32 1.04" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-54.95 -42.32 3.04" euler="0 0 216" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.07" pos="38.19 -41.38 1.04" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="38.19 -41.38 3.04" euler="0 0 85" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.07" pos="30.15 63.05 1.04" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="30.15 63.05 3.05" euler="0 0 145" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.32" pos="50.81 8.10 1.29" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="50.81 8.10 3.55" euler="0 0 311" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.14" pos="-57.22 -33.18 1.11" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-57.22 -33.18 3.18" euler="0 0 290" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.10" pos="-69.26 70.97 1.07" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-69.26 70.97 3.09" euler="0 0 173" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.06" pos="-78.56 44.29 1.03" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-78.56 44.29 3.03" euler="0 0 348" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.28" pos="54.48 37.25 1.25" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="54.48 37.25 3.45" euler="0 0 23" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.35" pos="16.15 67.62 1.32" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="16.15 67.62 3.60" euler="0 0 296" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.28" pos="8.25 8.30 1.25" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="8.25 8.30 3.45" euler="0 0 71" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.34" pos="-63.31 46.22 1.31" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-63.31 46.22 3.58" euler="0 0 254" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.22" pos="10.92 -48.73 1.19" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="10.92 -48.73 3.33" euler="0 0 247" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.39" pos="-61.11 38.75 1.36" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-61.11 38.75 3.67" euler="0 0 256" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.11" pos="-66.32 -20.55 1.08" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-66.32 -20.55 3.12" euler="0 0 150" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.40" pos="-69.73 -52.82 1.37" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-69.73 -52.82 3.69" euler="0 0 262" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.35" pos="-10.26 52.24 1.32" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-10.26 52.24 3.59" euler="0 0 119" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.24" pos="-78.92 -2.46 1.21" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-78.92 -2.46 3.38" euler="0 0 45" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.19" pos="-4.93 -17.98 1.16" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-4.93 -17.98 3.29" euler="0 0 240" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.15" pos="38.35 -54.31 1.12" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="38.35 -54.31 3.20" euler="0 0 213" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.38" pos="-76.49 -8.61 1.35" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-76.49 -8.61 3.66" euler="0 0 183" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.34" pos="-31.12 -43.15 1.31" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-31.12 -43.15 3.58" euler="0 0 326" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.21" pos="51.58 -51.46 1.18" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="51.58 -51.46 3.31" euler="0 0 266" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.23" pos="-29.84 -17.27 1.20" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-29.84 -17.27 3.35" euler="0 0 299" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.09" pos="-68.11 -9.04 1.06" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-68.11 -9.04 3.07" euler="0 0 49" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.24" pos="-74.22 6.95 1.21" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-74.22 6.95 3.37" euler="0 0 316" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.12" pos="-68.03 -43.72 1.09" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="-68.03 -43.72 3.15" euler="0 0 150" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.14" pos="12.04 -18.44 1.11" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_1" pos="12.04 -18.44 3.19" euler="0 0 232" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.31" pos="7.89 -55.66 1.28" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="7.89 -55.66 3.52" euler="0 0 123" material="leaves_0"/>
+    <geom class="look" type="cylinder" size="0.22 1.08" pos="-20.72 2.72 1.05" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_0" pos="-20.72 2.72 3.07" euler="0 0 115" material="leaves_1"/>
+    <geom class="look" type="cylinder" size="0.22 1.27" pos="63.29 -20.50 1.24" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="63.29 -20.50 3.44" euler="0 0 314" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.13" pos="-67.50 62.69 1.10" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-67.50 62.69 3.17" euler="0 0 256" material="leaves_2"/>
+    <geom class="look" type="cylinder" size="0.22 1.31" pos="-78.25 53.96 1.28" material="wood"/>
+    <geom class="look" type="mesh" mesh="tree_2" pos="-78.25 53.96 3.52" euler="0 0 286" material="leaves_1"/>
+    <geom class="ground" type="ellipsoid" size="19 14 6" pos="129 8 -1" euler="0 0 90" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="22 15 7" pos="110 55 -1" euler="0 0 114" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="27 19 9" pos="70 95 -1" euler="0 0 142" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="24 17 8" pos="28 127 -1" euler="0 0 166" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="27 19 9" pos="-12 125 -1" euler="0 0 183" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="24 17 8" pos="-74 106 -1" euler="0 0 213" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="27 19 9" pos="-102 87 -1" euler="0 0 228" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="20 14 7" pos="-119 49 -1" euler="0 0 248" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="20 14 6" pos="-129 -4 -1" euler="0 0 276" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="23 16 7" pos="-119 -49 -1" euler="0 0 298" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="19 13 6" pos="-74 -82 -1" euler="0 0 324" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="29 20 9" pos="-37 -106 -1" euler="0 0 345" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="29 21 9" pos="19 -107 -1" euler="0 0 371" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="25 18 8" pos="58 -93 -1" euler="0 0 390" material="hill_1"/>
+    <geom class="ground" type="ellipsoid" size="24 17 8" pos="98 -56 -1" euler="0 0 416" material="hill_0"/>
+    <geom class="ground" type="ellipsoid" size="19 13 6" pos="119 -27 -1" euler="0 0 433" material="hill_1"/>
+  </worldbody>
+</mujoco>

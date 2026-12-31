@@ -60,3 +60,8 @@ endif()
 # Drive through a slalom
 add_executable(gamepad_demo demo.cpp)
 target_link_libraries(gamepad_demo PRIVATE mujoco_stage_gamepad mujoco_stage::generic_robots)
+
+# Race with a capybara
+add_executable(capy_kart kart/capy_kart.cpp)
+target_link_libraries(capy_kart PRIVATE mujoco_stage_gamepad)
+target_compile_definitions(capy_kart PRIVATE _USE_MATH_DEFINES CAPY_KART_MODELS="${CMAKE_CURRENT_SOURCE_DIR}/kart/models")

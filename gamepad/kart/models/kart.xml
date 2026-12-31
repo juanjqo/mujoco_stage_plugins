@@ -1,0 +1,155 @@
+<!-- The kart and its capybara: x forwards, y to the left, z up. It can also be opened alone -->
+<mujoco model="kart">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+
+  <asset>
+    <material name="paint" rgba="0.88 0.13 0.11 1" specular="0.6" shininess="0.7"/>
+    <material name="dark" rgba="0.13 0.13 0.15 1" specular="0.3" shininess="0.4"/>
+    <material name="metal" rgba="0.72 0.73 0.76 1" specular="0.8" shininess="0.8"/>
+    <material name="tire" rgba="0.09 0.09 0.10 1" specular="0.1" shininess="0.1"/>
+    <material name="rim" rgba="0.98 0.78 0.12 1" specular="0.6" shininess="0.7"/>
+    <material name="white" rgba="0.96 0.96 0.96 1" specular="0.3" shininess="0.4"/>
+    <material name="fur" rgba="0.60 0.40 0.24 1" specular="0.05" shininess="0.1"/>
+    <material name="nose" rgba="0.27 0.17 0.12 1" specular="0.3" shininess="0.4"/>
+    <material name="eye" rgba="0.04 0.03 0.03 1" specular="1" shininess="1"/>
+    <material name="orange" rgba="1 0.60 0.08 1" specular="0.3" shininess="0.4"/>
+    <material name="leaf" rgba="0.25 0.58 0.20 1" specular="0.1" shininess="0.1"/>
+    <mesh name="paint" file="kart_paint.obj"/>
+    <mesh name="dark" file="kart_dark.obj"/>
+    <mesh name="metal" file="kart_metal.obj"/>
+    <mesh name="steering_wheel" file="steering_wheel.obj"/>
+    <mesh name="front_tire" file="tire.obj" scale="0.17 0.075 0.17"/>
+    <mesh name="front_rim" file="rim.obj" scale="0.17 0.075 0.17"/>
+    <mesh name="rear_tire" file="tire.obj" scale="0.21 0.105 0.21"/>
+    <mesh name="rear_rim" file="rim.obj" scale="0.21 0.105 0.21"/>
+    <mesh name="torso" file="capybara_torso.obj"/>
+    <mesh name="head" file="capybara_head.obj"/>
+    <mesh name="nose" file="capybara_nose.obj"/>
+  </asset>
+
+  <default>
+    <default class="look">
+      <geom type="mesh" contype="0" conaffinity="0" group="1" mass="0"/>
+    </default>
+    <default class="wheel">
+      <geom type="cylinder" contype="0" friction="1.35 0.005 0.0001" group="3"/>  <!-- without contype: the kart does not hit itself -->
+    </default>
+    <default class="hit">
+      <geom contype="0" friction="0.1" priority="1" group="3" mass="0" solref="0.03 0.7"/>
+    </default>
+    <default class="suspension">
+      <joint type="slide" axis="0 0 1" range="-0.05 0.05" stiffness="14000" damping="700" armature="0.1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="body" pos="0 0 0.005">
+      <freejoint name="base"/>
+      <inertial pos="0 0 0.24" mass="100" diaginertia="9 20 24"/>
+      <geom class="look" mesh="paint" material="paint"/>
+      <geom class="look" mesh="dark" material="dark"/>
+      <geom class="look" mesh="metal" material="metal"/>
+      <geom class="look" type="cylinder" size="0.042 0.002" pos="-1.0 0.19 0.516" euler="0 -68 0" material="tire"/>
+      <geom class="look" type="cylinder" size="0.042 0.002" pos="-1.0 -0.19 0.516" euler="0 -68 0" material="tire"/>
+      <geom class="look" type="cylinder" size="0.105 0.004" pos="0.70 0 0.343" euler="0 9 0" material="white"/>
+      <geom class="hit" type="capsule" size="0.13" fromto="0.95 -0.42 0.22 0.95 0.42 0.22"/>
+      <geom class="hit" type="capsule" size="0.13" fromto="-0.72 -0.52 0.24 -0.72 0.52 0.24"/>
+      <geom class="hit" type="capsule" size="0.13" fromto="0.95 0.45 0.22 -0.72 0.52 0.24"/>
+      <geom class="hit" type="capsule" size="0.13" fromto="0.95 -0.45 0.22 -0.72 -0.52 0.24"/>
+      <geom class="hit" type="sphere" size="0.2" pos="-0.25 0 0.95"/>
+      <site name="center" pos="0 0 0.25" size="0.02" group="4"/>
+      <site name="left_exhaust" pos="-1.0 0.19 0.53" size="0.02" group="4"/>
+      <site name="right_exhaust" pos="-1.0 -0.19 0.53" size="0.02" group="4"/>
+      <site name="left_skid" pos="-0.72 0.53 0.05" size="0.02" group="4"/>
+      <site name="right_skid" pos="-0.72 -0.53 0.05" size="0.02" group="4"/>
+      <!-- The sun follows the kart, so that its shadows have all their detail there -->
+      <light name="sun" mode="track" directional="true" pos="27 -21 49" dir="-0.45 0.35 -0.82" diffuse="0.85 0.82 0.74" specular="0.3 0.3 0.3"/>
+      <camera name="driver" pos="-0.22 0 1.32" xyaxes="0 -1 0 0.17 0 1" fovy="72"/>
+      <site name="driver_message" pos="0.80 0 1.42" size="0.001" rgba="0 0 0 0" group="4"/>
+      <site name="driver_race" pos="0.75 0 1.74" size="0.001" rgba="0 0 0 0" group="4"/>
+      <site name="driver_speed" pos="0.86 -0.42 0.62" size="0.001" rgba="0 0 0 0" group="4"/>
+
+      <body name="steering_wheel" pos="0.255 0 0.575" euler="0 -40 0">
+        <joint name="steering_wheel" axis="1 0 0" damping="0.3" armature="0.01"/>
+        <geom class="look" mesh="steering_wheel" material="dark"/>
+        <inertial pos="0 0 0" mass="0.5" diaginertia="0.005 0.005 0.005"/>
+      </body>
+
+      <body name="capybara" pos="-0.2 0 0.22">
+        <joint name="lean" axis="1 0 0" range="-12 12" damping="4" armature="0.1"/>
+        <geom class="look" mesh="torso" material="fur"/>
+        <inertial pos="0 0 0.2" mass="8" diaginertia="0.4 0.4 0.3"/>
+        <body name="head" pos="0.02 0 0.60">
+          <joint name="head_roll" axis="1 0 0" range="-25 25" damping="1" armature="0.02"/>
+          <joint name="head_turn" axis="0 0 1" range="-40 40" damping="1" armature="0.02"/>
+          <inertial pos="0.08 0 0.12" mass="2" diaginertia="0.02 0.02 0.02"/>
+          <geom class="look" mesh="head" material="fur"/>
+          <geom class="look" mesh="nose" material="nose"/>
+          <geom class="look" type="sphere" size="0.026" pos="0.115 0.112 0.245" material="eye"/>
+          <geom class="look" type="sphere" size="0.008" pos="0.129 0.129 0.257" material="white"/>
+          <geom class="look" type="sphere" size="0.026" pos="0.115 -0.112 0.245" material="eye"/>
+          <geom class="look" type="sphere" size="0.008" pos="0.129 -0.129 0.257" material="white"/>
+          <geom class="look" type="sphere" size="0.075" pos="-0.02 0 0.38" material="orange"/>
+          <geom class="look" type="ellipsoid" size="0.035 0.018 0.006" pos="-0.04 0.01 0.457" euler="0 -20 30" material="leaf"/>
+        </body>
+      </body>
+
+      <body name="front_left" pos="0.6 0.5 0.17">
+        <inertial pos="0 0 0" mass="3" diaginertia="0.02 0.02 0.02"/>
+        <joint class="suspension" name="front_left_suspension"/>
+        <joint name="front_left_steer" axis="0 0 1" range="-40 40" damping="8" armature="0.3"/>
+        <body name="front_left_wheel">
+          <joint name="front_left_wheel" axis="0 1 0" damping="0.05" armature="0.02"/>
+          <geom class="wheel" size="0.17 0.07" euler="90 0 0" mass="4"/>
+          <geom class="look" mesh="front_tire" material="tire"/>
+          <geom class="look" mesh="front_rim" material="rim"/>
+        </body>
+      </body>
+      <body name="front_right" pos="0.6 -0.5 0.17">
+        <inertial pos="0 0 0" mass="3" diaginertia="0.02 0.02 0.02"/>
+        <joint class="suspension" name="front_right_suspension"/>
+        <joint name="front_right_steer" axis="0 0 1" range="-40 40" damping="8" armature="0.3"/>
+        <body name="front_right_wheel">
+          <joint name="front_right_wheel" axis="0 1 0" damping="0.05" armature="0.02"/>
+          <geom class="wheel" size="0.17 0.07" euler="90 0 0" mass="4"/>
+          <geom class="look" mesh="front_tire" material="tire"/>
+          <geom class="look" mesh="front_rim" material="rim"/>
+        </body>
+      </body>
+      <body name="rear_left" pos="-0.55 0.53 0.21">
+        <inertial pos="0 0 0" mass="3" diaginertia="0.02 0.02 0.02"/>
+        <joint class="suspension" name="rear_left_suspension"/>
+        <body name="rear_left_wheel">
+          <joint name="rear_left_wheel" axis="0 1 0" damping="0.05" armature="0.02"/>
+          <geom class="wheel" size="0.21 0.1" euler="90 0 0" mass="5"/>
+          <geom class="look" mesh="rear_tire" material="tire"/>
+          <geom class="look" mesh="rear_rim" material="rim"/>
+        </body>
+      </body>
+      <body name="rear_right" pos="-0.55 -0.53 0.21">
+        <inertial pos="0 0 0" mass="3" diaginertia="0.02 0.02 0.02"/>
+        <joint class="suspension" name="rear_right_suspension"/>
+        <body name="rear_right_wheel">
+          <joint name="rear_right_wheel" axis="0 1 0" damping="0.05" armature="0.02"/>
+          <geom class="wheel" size="0.21 0.1" euler="90 0 0" mass="5"/>
+          <geom class="look" mesh="rear_tire" material="tire"/>
+          <geom class="look" mesh="rear_rim" material="rim"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="rear_left_wheel" joint="rear_left_wheel" ctrlrange="-400 400"/>
+    <motor name="rear_right_wheel" joint="rear_right_wheel" ctrlrange="-400 400"/>
+    <motor name="front_left_wheel" joint="front_left_wheel" ctrlrange="-400 400"/>
+    <motor name="front_right_wheel" joint="front_right_wheel" ctrlrange="-400 400"/>
+    <position name="front_left_steer" joint="front_left_steer" kp="900" dampratio="1" ctrlrange="-40 40"/>
+    <position name="front_right_steer" joint="front_right_steer" kp="900" dampratio="1" ctrlrange="-40 40"/>
+    <position name="steering_wheel" joint="steering_wheel" kp="10"/>
+    <position name="lean" joint="lean" kp="600" ctrlrange="-12 12"/>
+    <position name="head_roll" joint="head_roll" kp="60" ctrlrange="-25 25"/>
+    <position name="head_turn" joint="head_turn" kp="60" ctrlrange="-40 40"/>
+  </actuator>
+</mujoco>
