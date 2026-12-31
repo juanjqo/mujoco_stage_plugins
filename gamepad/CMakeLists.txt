@@ -61,7 +61,23 @@ endif()
 add_executable(gamepad_demo demo.cpp)
 target_link_libraries(gamepad_demo PRIVATE mujoco_stage_gamepad mujoco_stage::generic_robots)
 
-# Race with a capybara
-add_executable(capy_kart kart/capy_kart.cpp)
+# Race with a capybara. Its sounds use miniaudio, as those of the plugins sound and piano
+include(FetchContent)
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+FetchContent_Declare(miniaudio
+    URL https://github.com/mackron/miniaudio/archive/refs/tags/0.11.26.tar.gz
+    URL_HASH SHA256=838ba55a21c9142adf7b76bdc4351e5cd8b7ae128f46b25ec25f94ae9969c600
+    SOURCE_SUBDIR none)
+FetchContent_MakeAvailable(miniaudio)
+add_executable(capy_kart kart/capy_kart.cpp ${miniaudio_SOURCE_DIR}/miniaudio.c)
+target_include_directories(capy_kart SYSTEM PRIVATE ${miniaudio_SOURCE_DIR})
 target_link_libraries(capy_kart PRIVATE mujoco_stage_gamepad)
+if(WIN32)
+    target_compile_definitions(capy_kart PRIVATE NOMINMAX)
+else()
+    find_package(Threads REQUIRED)
+    target_link_libraries(capy_kart PRIVATE Threads::Threads ${CMAKE_DL_LIBS} m)
+endif()
 target_compile_definitions(capy_kart PRIVATE _USE_MATH_DEFINES CAPY_KART_MODELS="${CMAKE_CURRENT_SOURCE_DIR}/kart/models")

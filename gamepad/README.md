@@ -37,31 +37,36 @@ Cappy, the capybara of mujoco_stage, tells how many boxes you moved.
 
 ## Capy Kart
 
-![A capybara drives a red kart, with an orange on its head, on a circuit with walls of tires. A panel shows the map and the times](kart/capy_kart.jpg)
+![A capybara with an orange on its head drifts in a red kart, which leaves smoke and black marks on the road. A panel shows the map and the times](kart/capy_kart.jpg)
 
 ```bash
 ./build/gamepad/capy_kart
 ```
 
-A capybara races in its kart, and you drive it. Without a gamepad, it drives alone, and laps in about 27 s. Can you beat it?
+A capybara races in its kart, and you drive it. Without a gamepad, it drives alone, and laps in about 28 s. Can you beat it?
 
 | Control | What it does |
 |---|---|
 | Right trigger, or `SOUTH` | Accelerates |
 | Left trigger, or `EAST` | Brakes, and then goes backwards |
-| Left stick, or the pad with arrows | Turns |
+| Left stick, or `DPAD_LEFT` and `DPAD_RIGHT` | Turns |
 | `NORTH` | Changes the camera: behind the kart, or what the capybara sees |
+| `RIGHT_SHOULDER`, held in a curve | Drifts, which fills the turbo. The stick closes or opens the curve |
+| `LEFT_SHOULDER`, held | Turbo, while it has some |
 | `WEST` | The capybara drives, or you again |
-| `LEFT_SHOULDER` | Back to the road |
-| `RIGHT_SHOULDER` | Starts again |
+| `DPAD_DOWN` | Back to the road |
+| `BACK` | Starts again |
 | `START` | Pauses and continues |
 
-The **Plugins** panel has the map and the times, and Cappy comments the race. The gamepad vibrates with the hits, the curbs and the grass.
+The **Plugins** panel has the map, the times and the volume, and Cappy comments the race. The gamepad vibrates with the hits, the curbs and the grass.
 
 The kart moves with the physics of MuJoCo: the engine turns its rear wheels, and the friction does the rest. Three things make it easier to drive: at
-high speed it turns less, its wheels do not lock, and a small torque helps it to turn as the wheels say.
+high speed it turns less, its wheels do not lock, and a small torque helps it to turn as the wheels say. In a drift, the rear wheels spin and lose
+their grip, and the program holds the angle of the kart.
 
 - [capy_kart.cpp](kart/capy_kart.cpp): the race is a plugin that uses the gamepad, and drives the kart before each step of the physics.
+- [Speaker.h](kart/Speaker.h): the sounds. There are no recordings: it computes the V8 engine, the tires, the turbo and the hits as they play, with
+  [miniaudio](https://miniaud.io).
 - [models/kart.xml](kart/models/kart.xml): the kart and its capybara. The editor can open it, and also the circuit, `models/capy_kart.xml`.
 - [make_models.py](kart/make_models.py): makes the shapes, the images and the circuit. To race on another one, change `POINTS`, and run it.
 

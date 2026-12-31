@@ -624,6 +624,7 @@ SCENE = """<!-- Made by make_models.py: change it there -->
       <camera name="chase" fovy="60"/>
       <site name="chase_message" class="hud" pos="0 0.2 -1"/>
       <site name="chase_race" class="hud" pos="0 0.48 -1"/>
+      <site name="chase_turbo" class="hud" pos="0.36 -0.41 -1"/>
       <site name="chase_speed" class="hud" pos="0.36 -0.50 -1"/>
     </body>
     <geom name="ground" type="plane" castshadow="false" size="0 0 1" friction="1.35" group="3"/>

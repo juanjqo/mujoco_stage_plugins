@@ -31,6 +31,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <mujoco_stage/SceneBuilder.h>
 #include <mujoco_stage/Simulator.h>
 #include <mujoco_stage_plugins/Gamepad.h>
+#include "Speaker.h"
 
 using DQ_robotics::DQ;
 using DQ_robotics::E_;
@@ -55,6 +56,7 @@ const double WHEELBASE = 1.15;   // m
 const double TRACK = 1.0;        // m, between the front wheels
 const double MASS = 142;         // kg, with the capybara
 const double COUNTDOWN = 3;      // s
+const double TURBO = 2.5;        // s, when it is full
 const double FRONT_RADIUS = 0.17, REAR_RADIUS = 0.21;  // m
 
 double clamp(const double& value, const double& min, const double& max) { return std::min(max, std::max(min, value)); }
@@ -112,6 +114,7 @@ public:
     {
         add_choice_setting("camera", "chase", {"chase", "driver"}, "Behind the kart, or what the capybara sees");
         add_setting("autopilot", false, "The capybara drives alone, as it does without a gamepad");
+        add_number_setting("volume", 0.6, 0, 1, "Of the sounds");
         add_button("Start again", "From the line, with the cones in their places");
         add_button("Back to the road", "If the kart got stuck");
     }
@@ -126,12 +129,32 @@ public:
             sim.add_text(camera + "message", camera + "message", site, " ", DQ(0), 0.13, {1, 0.85, 0.2, 1});
             sim.add_text(camera + "race", camera + "race", site, " ", DQ(0), 0.032);
             sim.add_text(camera + "speed", camera + "speed", site, " ", DQ(0), 0.045);
+            sim.add_text(camera + "turbo", camera + "turbo", site, " ", DQ(0), 0.026, {1, 0.6, 0.15, 1});
         }
         for (const std::string side : {"kart_left_skid", "kart_right_skid"})
-            sim.add_smoke(side, side, Simulator::TRAIL_SOURCE::SITE, 0, 0.12, 0.9, {0.86, 0.84, 0.78});
+        {
+            sim.add_smoke(side, side, Simulator::TRAIL_SOURCE::SITE, 0, 0.2, 1.3, {0.88, 0.87, 0.85});
+            sim.add_pen(side, side, Simulator::TRAIL_SOURCE::SITE, {0.05, 0.05, 0.06, 0.75}, 0.17, 0.3);  // the marks on the road
+            sim.set_pen_enabled(side, false);
+        }
+        for (const std::string side : {"kart_left_exhaust", "kart_right_exhaust"})
+            sim.add_flame(side, side, Simulator::TRAIL_SOURCE::SITE, 0, 0.17);
         choose_camera(sim);
         restart();
+        if (!sound_)
+            return;
+        try
+        {
+            speaker_ = std::make_unique<Speaker>();
+        }
+        catch (const std::exception& e)
+        {
+            sim.log_message(std::string("The race is silent. ") + e.what(), Simulator::MESSAGE::WARNING);
+        }
     }
+
+    void stop(Simulator&) override { speaker_.reset(); }
+    void disable_sound() { sound_ = false; }  // before add_plugin()
 
     void setting_changed(Simulator& sim, const std::string& name) override
     {
@@ -156,16 +179,17 @@ public:
             sim.set_plugin_setting("race", "camera", get_setting("camera").as_text() == "chase" ? "driver" : "chase");
         if (gamepad_->was_pressed(Gamepad::BUTTON::WEST))
             sim.set_plugin_setting("race", "autopilot", !get_setting("autopilot").as_bool());
-        if (gamepad_->was_pressed(Gamepad::BUTTON::RIGHT_SHOULDER))
+        if (gamepad_->was_pressed(Gamepad::BUTTON::BACK))
             start_again(sim);
 
         std::unique_lock<std::mutex> lock(mutex_);
-        const bool lost = lost_ || gamepad_->was_pressed(Gamepad::BUTTON::LEFT_SHOULDER);
+        const bool lost = lost_ || gamepad_->was_pressed(Gamepad::BUTTON::DPAD_DOWN);
         const State state = state_;
         const bool celebrate = std::exchange(celebrate_, false);
         const Events events = std::exchange(events_, Events{});
         lock.unlock();
         comment(sim, state, events, lost);
+        play(sim, state, events);
         if (lost)
             put_on_the_road(sim);
         if (celebrate)
@@ -207,9 +231,10 @@ public:
 
         // What the driver wants
         Command command;
+        const double slip_angle = speed > 1 ? std::atan2(velocity.y(), speed) : 0;  // of the movement, seen from the kart
         const bool alone = get_setting("autopilot").as_bool() || !gamepad_->is_connected();
         if (alone)
-            command = autopilot(position.head<2>(), heading, speed);
+            command = autopilot(position.head<2>(), heading + slip_angle, velocity.head<2>().norm());
         else
         {
             const auto pressed = [this](const Gamepad::BUTTON& button) { return gamepad_->is_pressed(button) ? 1.0 : 0.0; };
@@ -218,19 +243,46 @@ public:
             const double x = clamp(gamepad_->get_axis(Gamepad::AXIS::LEFT_X) + pressed(Gamepad::BUTTON::DPAD_RIGHT)
                                    - pressed(Gamepad::BUTTON::DPAD_LEFT), -1, 1);
             command.steer = -x * (0.45 + 0.55*std::abs(x));  // softer near the center
+            command.drift = gamepad_->is_pressed(Gamepad::BUTTON::RIGHT_SHOULDER);
+            command.turbo = gamepad_->is_pressed(Gamepad::BUTTON::LEFT_SHOULDER);
         }
         if (racing < 0)
             command = Command{0, 1, command.steer};
 
+        // A drift starts in a curve, and fills the turbo
+        if (!command.drift || speed < 4.5 || grass || racing < 0 || hit_ > 1.5)
+            drift_ = 0;
+        else if (drift_ == 0 && std::abs(steer_) > 0.25 && speed > 5.5)
+            drift_ = steer_ > 0 ? 1 : -1;
+        if (drift_ != 0 && std::abs(slip_angle) > 0.2)
+            turbo_ = std::min(TURBO, turbo_ + 0.5*dt);
+        const bool boost = command.turbo && turbo_ > 0 && racing > 0;
+        turbo_ = std::max(0.0, turbo_ - (boost ? dt : 0));
+
         // The steering: the faster it goes, the less it turns, so that the wheels do not slide
         steer_ += clamp(command.steer - steer_, -5*dt, 5*dt);
         const double grip = std::atan(WHEELBASE * 12.0 / std::max(speed*speed, 1.0));
-        const double angle = steer_ * std::min(0.55, grip);
-        const double curve = std::tan(angle) / WHEELBASE;
+        double angle = steer_ * std::min(0.55, grip);
+        double curve = std::tan(angle) / WHEELBASE;
+        double turning = speed*curve;  // rad/s, how fast it has to turn
+        double pull = 0;               // N, towards the inside of the curve
+        if (drift_ != 0)
+        {
+            // The kart points to the inside of the curve, and the front wheels, to where it goes. The stick closes or opens the curve
+            const double wanted = drift_ * clamp(6.8 + 3.8*drift_*steer_, 3, 10.6);  // m/s^2
+            const double sideways_now = velocity.norm() * course_rate_;
+            pull_ = clamp(pull_ + 9*MASS*(wanted - sideways_now)*dt, -9*MASS, 9*MASS);
+            pull = pull_;
+            turning = course_rate_ + 4*(slip_angle + 0.5*drift_);
+            angle = clamp(std::atan2(velocity.y() + 0.6*turn.z(), speed) + 0.1*drift_, -0.6, 0.6);
+            curve = std::tan(angle) / WHEELBASE;
+        }
+        else
+            pull_ = 0;
         const auto steer_wheel = [&curve](const double& side) { return std::atan(WHEELBASE*curve / (1 - side*curve*TRACK/2)); };
-        const double sideways = clamp(curve*speed*speed / 12.0, -1, 1);  // how hard the curve is
+        const double sideways = clamp(speed*course_rate_ / 11.0, -1, 1);  // how hard the curve is
         Eigen::VectorXd targets(6);
-        targets << steer_wheel(1), steer_wheel(-1), 4*angle, -0.10*sideways, -0.16*sideways, clamp(1.6*angle, -0.55, 0.55);
+        targets << steer_wheel(1), steer_wheel(-1), 4*angle, -0.10*sideways, -0.16*sideways, clamp(drift_ != 0 ? 1.1*slip_angle : 1.6*angle, -0.6, 0.6);
         sim.set_joint_target_positions({"kart_front_left_steer", "kart_front_right_steer", "kart_steering_wheel", "kart_lean",
                                         "kart_head_roll", "kart_head_turn"}, targets);
 
@@ -254,22 +306,35 @@ public:
             torques(n) = (front ? 0 : 0.5*push*radius) - (std::abs(slip) > 0.15*std::abs(speed) + 0.6 && slip*speed < 0 ? 0 : hold);
             if (!front && slip*push > 0)
                 torques(n) -= 0.5*push*radius * clamp((std::abs(slip) - 0.8) / 1.5, 0, 1);
+            if (!front && drift_ != 0)  // they spin, so that they lose their grip
+                torques(n) = clamp(25*((0.7*speed + command.throttle*(6 + 0.3*speed))/radius - spin(n)), -260, 260);
         }
         sim.set_joint_target_forces(WHEELS, torques);
 
         // The air, the grass, and some help to turn as the wheels say
         const double drag = 2.2*velocity.norm() + (grass ? 0.8*MASS : 0);
-        const double help = clamp(260*(speed*curve - turn.z()), -260, 260) * (up.z() > 0.7 ? 1 : 0);
-        sim.set_external_wrench(KART, to_dq(-drag*Vector3d(velocity.x(), velocity.y(), 0)) + E_*(help*k_));
+        const double strength = drift_ != 0 ? 1400 : 260;
+        const double help = clamp(0.5*strength*(drift_ != 0 ? 1 : 2)*(turning - turn.z()), -strength, strength) * (up.z() > 0.7 ? 1 : 0);
+        Vector3d force = -drag*Vector3d(velocity.x(), velocity.y(), 0);
+        force += pull*Vector3d(-std::sin(slip_angle), std::cos(slip_angle), 0);
+        if (drift_ != 0)  // so that it does not lose much speed
+            force += 1000*command.throttle*clamp((13 - speed)/2, 0, 1)*Vector3d(std::cos(slip_angle), std::sin(slip_angle), 0);
+        if (boost)
+            force += 1000*Vector3d(std::cos(slip_angle), std::sin(slip_angle), 0);
+        sim.set_external_wrench(KART, to_dq(force) + E_*(help*k_));
 
         // The hits and the ground, in the hands
         const Vector3d world_velocity = (pose.P()*to_dq(velocity)*pose.P().conj()).vec3();
         const double hit = (world_velocity - last_velocity_).head<2>().norm();
+        const double rate = speed > 2 ? (last_velocity_.x()*world_velocity.y() - last_velocity_.y()*world_velocity.x()) / (world_velocity.squaredNorm()*dt) : 0;
+        course_rate_ += (clamp(rate, -5, 5) - course_rate_) * dt / 0.06;
         last_velocity_ = world_velocity;
         if (!alone && racing > 0.1)
         {
             if (hit > 0.1)
                 gamepad_->rumble(clamp(2*hit, 0.3, 1), 0.2);
+            else if ((drift_ != 0 || boost) && std::fmod(time, 0.1) < dt)
+                gamepad_->rumble(boost ? 0.45 : 0.3, 0.12);
             else if (speed > 2 && std::abs(offset) > 3.9 && std::fmod(time, 0.1) < dt)
                 gamepad_->rumble(grass ? 0.25 : 0.4, 0.1);
         }
@@ -278,9 +343,10 @@ public:
         const bool backwards = forward.head<2>().dot(circuit_.direction(place_)) < -0.3 && speed > 1.5;
         wrong_way_ = backwards ? wrong_way_ + dt : 0;
         events_.hit |= racing > 0.1 && hit_ > 1.5;
+        events_.strength = std::max(events_.strength, hit_);
         events_.grass |= on_grass_ > 1.2;
         events_.wrong_way |= wrong_way_ > 1;
-        slide_ = clamp((std::abs(velocity.y()) - 0.9) / 2, 0, 0.6) + (grass ? clamp(std::abs(speed) / 20, 0, 0.5) : 0);
+        const double slide = drift_ != 0 ? 0.9 : grass ? clamp(std::abs(speed) / 20, 0, 0.5) : clamp((std::abs(velocity.y()) - 0.9) / 2, 0, 0.6);
 
         // Upside down, or far from the road
         stuck_ = up.z() < 0.4 ? stuck_ + dt : 0;
@@ -288,7 +354,7 @@ public:
             lost_ = true;
 
         // The camera is a body, so that it moves with each step, as the kart
-        const double wanted = heading + 0.25*std::atan2(velocity.y(), std::max(std::abs(speed), 3.0));
+        const double wanted = heading + (drift_ != 0 ? 0.6 : 0.25)*std::atan2(velocity.y(), std::max(std::abs(speed), 3.0));
         if (jump_)
             camera_heading_ = wanted;
         camera_heading_ += std::remainder(wanted - camera_heading_, 2*M_PI) * std::min(1.0, dt / 0.22);
@@ -303,7 +369,12 @@ public:
         state_.speed = speed;
         state_.racing = racing;
         state_.alone = alone;
-        state_.slide = slide_;
+        state_.slide = slide;
+        state_.drift = drift_ != 0 && std::abs(slip_angle) > 0.15;
+        state_.grass = grass;
+        state_.boost = boost;
+        state_.turbo = turbo_;
+        state_.throttle = racing < 0 ? 0.0 : command.throttle;
     }
 
     /// For the tests
@@ -314,18 +385,20 @@ private:
     {
         double throttle = 0, brake = 0;  // from 0 to 1
         double steer = 0;                // from -1 to 1 (to the left)
+        bool drift = false, turbo = false;
     };
     struct State
     {
         Vector2d position{0, 0};
-        double speed = 0, racing = -COUNTDOWN, lap_time = 0, slide = 0;
+        double speed = 0, racing = -COUNTDOWN, lap_time = 0, slide = 0, turbo = 1, throttle = 0;
         int lap = 1;
         std::optional<double> last, best;
-        bool alone = true;
+        bool alone = true, drift = false, boost = false, grass = false;
     };
     struct Events  // since the last update()
     {
         bool lap = false, hit = false, grass = false, wrong_way = false;
+        double strength = 0;  // m/s, of the hits
         std::optional<double> previous_best;
     };
     const std::vector<std::string> WHEELS{"kart_front_left_wheel", "kart_front_right_wheel", "kart_rear_left_wheel", "kart_rear_right_wheel"};
@@ -337,7 +410,10 @@ private:
     State state_;
     double time_ = 0, start_ = -1, lap_start_ = 0;  // s
     int place_ = 0, progress_ = 0;  // the point of the circuit, and those since the line
-    double steer_ = 0, slide_ = 0, stuck_ = 0, hit_ = 0, on_grass_ = 0, wrong_way_ = 0;
+    double steer_ = 0, stuck_ = 0, hit_ = 0, on_grass_ = 0, wrong_way_ = 0;
+    int drift_ = 0;               // 1 to the left, -1 to the right
+    double turbo_ = 1;            // s that it has left
+    double course_rate_ = 0, pull_ = 0;  // how fast its direction changes, in rad/s, and the help of a drift, in N
     Events events_;
     double camera_heading_ = 0, camera_speed_ = 0, camera_height_ = 0;
     Vector3d last_velocity_{0, 0, 0};
@@ -346,6 +422,10 @@ private:
     // Only of the main thread
     std::chrono::steady_clock::time_point shown_{};
     std::string lights_;
+    bool sound_ = true;
+    std::unique_ptr<Speaker> speaker_;
+    int beeps_ = 0;
+    double last_strength_ = 0;
     std::optional<bool> alone_;  // who was driving
     std::map<std::string, std::chrono::steady_clock::time_point> said_;
 
@@ -364,7 +444,9 @@ private:
         state_.best = best;
         time_ = 0;
         start_ = -1;
-        lap_start_ = steer_ = stuck_ = hit_ = on_grass_ = wrong_way_ = 0;
+        lap_start_ = steer_ = stuck_ = hit_ = on_grass_ = wrong_way_ = course_rate_ = pull_ = 0;
+        drift_ = 0;
+        turbo_ = 1;
         events_ = Events{};
         place_ = progress_ = -8;  // where the kart waits, before the line
         jump_ = true;
@@ -415,7 +497,7 @@ private:
     }
 
     /// It aims at a point ahead, nearer to the inside of the curves, and brakes before them
-    Command autopilot(const Vector2d& position, const double& heading, const double& speed) const
+    Command autopilot(const Vector2d& position, const double& course, const double& speed) const
     {
         const auto line = [this](const int& i)
         {
@@ -426,7 +508,7 @@ private:
         };
         const int ahead = static_cast<int>((2.2 + 0.32*std::abs(speed)) / SAMPLE);
         const Vector2d aim = line(place_ + ahead) - position;
-        const double error = std::remainder(std::atan2(aim.y(), aim.x()) - heading, 2*M_PI);
+        const double error = std::remainder(std::atan2(aim.y(), aim.x()) - course, 2*M_PI);
         const double angle = std::atan(2*WHEELBASE*std::sin(error) / aim.norm());
         const double most = std::min(0.55, std::atan(WHEELBASE * 12.0 / std::max(speed*speed, 1.0)));
 
@@ -440,7 +522,46 @@ private:
         command.steer = clamp(angle / most, -1, 1);
         command.throttle = clamp(0.7*(fastest - speed), 0, 1);
         command.brake = speed > 2 ? clamp(0.5*(speed - fastest - 0.3), 0, 1) : 0;
+
+        double curve = 0, later = 0;  // of the road, near and in what follows
+        for (int n = 0; n < 10; n += 2)
+            curve += circuit_.curvature(place_ + n) / 5;
+        for (int n = 0; n < 60; n += 3)
+            later = std::max(later, std::abs(circuit_.curvature(place_ + n)));
+        command.drift = std::abs(curve) > (drift_ != 0 ? 0.045 : 0.065) && curve*(drift_ != 0 ? drift_ : command.steer) > 0;
+        if (drift_ != 0)  // as the stick closes or opens the curve
+            command.steer = drift_ * clamp((drift_*speed*speed*std::tan(angle)/WHEELBASE - 6.8) / 3.8, -1, 1);
+        command.turbo = later < 0.035 && speed > 7 && speed < fastest - 0.5;
         return command;
+    }
+
+    void play(const Simulator& sim, const State& state, const Events& events)
+    {
+        if (!speaker_)
+            return;
+        KartSound sound;
+        sound.speed = state.speed;
+        sound.throttle = state.boost ? 1 : state.throttle;
+        sound.skid = state.drift ? 1 : state.grass ? 0 : clamp(1.5*state.slide, 0, 0.6);
+        sound.grass = state.grass ? clamp(std::abs(state.speed) / 9, 0, 1) : 0;
+        sound.turbo = state.boost ? 1 : 0;
+        sound.volume = sim.is_simulation_running() ? get_setting("volume").as_double() : 0;
+        speaker_->set(sound);
+
+        if (events.strength > 0.6 && events.strength > 1.3*last_strength_)  // not again while it lasts
+            speaker_->hit(clamp(events.strength / 5, 0.15, 1));
+        last_strength_ = events.strength > 0.3 ? std::max(last_strength_, events.strength) : 0;
+
+        const int beeps = state.racing < 0 ? static_cast<int>(COUNTDOWN + state.racing) + 1 : 4;  // one for each light, and that of GO!
+        if (beeps != beeps_ && sim.is_simulation_running())
+        {
+            if (beeps < 4 || beeps_ == 3)
+                speaker_->beep({beeps < 4 ? 440.0 : 880.0}, beeps < 4 ? 0.18 : 0.6);
+            beeps_ = beeps;
+        }
+        if (events.lap)
+            speaker_->beep(state.last == state.best ? std::vector<double>{523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5}
+                                                    : std::vector<double>{523.25, 783.99}, 0.11);
     }
 
     /// What Cappy says about the race
@@ -458,6 +579,8 @@ private:
             say(text, cappy);
         };
 
+        if (state.drift && !state.alone)
+            said_.emplace("drift", std::chrono::steady_clock::now());  // who already does it does not need the tip
         if (sim.is_simulation_running() && alone_ != state.alone && state.racing > -COUNTDOWN)
         {
             alone_ = state.alone;
@@ -488,6 +611,10 @@ private:
             say_sometimes("way", "Wrong way! Turn around.", CAPPY::WARNING);
         else if (events.hit)
             say_sometimes("hit", "Ouch! My third law: you push the tires, and the tires push you.", CAPPY::NEWTON);
+        else if (state.turbo > 0.98*TURBO)
+            say_sometimes("full", "The turbo is full! Use it with the left shoulder: LB, or L1.", CAPPY::CELEBRATING);
+        else if (state.racing > 6 && said_.count("drift") == 0)
+            say_sometimes("drift", "Hold the right shoulder in a curve, RB or R1, to drift. It fills the turbo!", CAPPY::TIPS);
         else if (events.grass)
             say_sometimes("grass", "The grass is delicious, but slow.", CAPPY::TIPS);
     }
@@ -522,11 +649,20 @@ private:
             sim.set_text(camera + "message", message);
             sim.set_text(camera + "race", race);
             sim.set_text(camera + "speed", speed);
-            for (const std::string text : {"message", "race", "speed"})
+            std::string bar = "TURBO  ";
+            for (int n = 0; n < 20; n++)
+                bar += n < std::lround(20*state.turbo/TURBO) ? "|" : ".";
+            sim.set_text(camera + "turbo", bar);
+            for (const std::string text : {"message", "race", "speed", "turbo"})
                 sim.set_text_visible(camera + text, (camera == "chase_") == (get_setting("camera").as_text() == "chase"));
         }
         for (const std::string side : {"kart_left_skid", "kart_right_skid"})
+        {
             sim.set_smoke_intensity(side, state.slide);
+            sim.set_pen_enabled(side, state.drift && !state.grass);
+        }
+        for (const std::string side : {"kart_left_exhaust", "kart_right_exhaust"})
+            sim.set_flame_intensity(side, state.boost ? 1 : 0);
 
         show_drawing("circuit", draw(state), "Where the kart is");
         show_value("driver", state.alone ? "the capybara" : "you", "Without a gamepad, the capybara drives alone");
@@ -535,6 +671,7 @@ private:
         show_value("last lap", state.last ? to_time(*state.last) : "-");
         show_value("best lap", state.best ? to_time(*state.best) : "-");
         show_value("speed", speed);
+        show_value("turbo", std::to_string(std::lround(100*state.turbo/TURBO)) + " %", "The drifts fill it");
     }
 
     PluginDrawing draw(const State& state) const
@@ -575,6 +712,7 @@ int main(int argc, char* argv[])
     {
         Simulator sim(Simulator::DISPLAY::HEADLESS);
         sim.load_model(folder + "/capy_kart.xml");
+        race->disable_sound();
         sim.add_plugin("race", race);
         while (race->get_laps() < 2 && sim.get_simulation_time() < 120)
         {
@@ -597,8 +735,9 @@ int main(int argc, char* argv[])
         sim.set_panel_visible(panel, false);
     sim.set_panel_visible(PANEL::ASSISTANT, true);  // Cappy comments the race
     std::cout << "Right trigger or south: go. Left trigger or east: brake, and backwards. Left stick: turn.\n"
-                 "North: the other camera. West: the capybara drives alone. Left shoulder: back to the road.\n"
-                 "Right shoulder: start again. Start: pause." << std::endl;
+                 "Right shoulder, in a curve: drift, which fills the turbo. Left shoulder: turbo.\n"
+                 "North: the other camera. West: the capybara drives alone. Down: back to the road.\n"
+                 "Back: start again. Start: pause." << std::endl;
     sim.start_simulation();
     while (!sim.should_close_window())
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
