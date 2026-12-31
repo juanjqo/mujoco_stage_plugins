@@ -11,6 +11,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -74,6 +75,33 @@ struct Song
         return result;
     }
 };
+
+/**
+ * Reads notes as "F#5:1.5 E5 R:2", i.e., the F sharp of the fifth octave during 1.5 beats, an E of half a beat, and a rest of two beats.
+ * C4 is the middle C. The | only separate the bars.
+ */
+inline std::vector<Note> read_notes(const std::string& text)
+{
+    std::vector<Note> notes;
+    double start = 0;
+    std::istringstream words(text);
+    for (std::string word; words >> word;)
+    {
+        if (word == "|")
+            continue;
+        const std::size_t colon = word.find(':');
+        const double beats = colon == std::string::npos ? 0.5 : std::stod(word.substr(colon + 1));
+        if (word[0] != 'R')
+        {
+            const std::string names = "C D EF G A B";
+            const bool is_sharp = word[1] == '#';
+            const int octave = word[is_sharp ? 2 : 1] - '0';
+            notes.push_back({12 * (octave + 1) + static_cast<int>(names.find(word[0])) + (is_sharp ? 1 : 0), start, beats, 0, Part::MELODY});
+        }
+        start += beats;
+    }
+    return notes;
+}
 
 /// Puts the notes in order, so that those of a moment are found at once
 inline Song prepare(Song song)

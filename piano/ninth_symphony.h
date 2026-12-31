@@ -10,7 +10,6 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 #include <array>
 #include <cmath>
 #include <iterator>
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,33 +17,6 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
 
 namespace ninth
 {
-/**
- * Reads notes as "F#5:1.5 E5 R:2", i.e., the F sharp of the fifth octave during 1.5 beats, an E of half a beat, and a rest of two beats.
- * C4 is the middle C. The | only separate the bars.
- */
-inline std::vector<Note> read(const std::string& text)
-{
-    std::vector<Note> notes;
-    double start = 0;
-    std::istringstream words(text);
-    for (std::string word; words >> word;)
-    {
-        if (word == "|")
-            continue;
-        const std::size_t colon = word.find(':');
-        const double beats = colon == std::string::npos ? 0.5 : std::stod(word.substr(colon + 1));
-        if (word[0] != 'R')
-        {
-            const std::string names = "C D EF G A B";
-            const bool is_sharp = word[1] == '#';
-            const int octave = word[is_sharp ? 2 : 1] - '0';
-            notes.push_back({12 * (octave + 1) + static_cast<int>(names.find(word[0])) + (is_sharp ? 1 : 0), start, beats, 0, Part::MELODY});
-        }
-        start += beats;
-    }
-    return notes;
-}
-
 // The chorus, bars 543 to 574: "Freude, schöner Götterfunken...". Beethoven repeats the last 16 bars
 constexpr const char* SOPRANOS =
     "F#5:1.5 F#5:1.5 | G5:1.5 A5:1.5 | A5:1.5 G5:1.5 | F#5:1.5 E5:1.5 | D5:1.5 D5:1.5 | E5:1.5 F#5:1.5 | F#5:2.5 E5 | E5:1 R:2 | "
@@ -105,7 +77,7 @@ inline Song ninth_symphony()
     };
     // A voice, in some octaves
     auto play = [&add](const std::string& text, const double& start, const std::vector<int>& shifts, const double& strength, const Part& part) {
-        for (const Note& note : ninth::read(text))
+        for (const Note& note : read_notes(text))
             for (const int& shift : shifts)
                 add(note.key + shift, start + note.start, note.beats, strength, part);
     };
@@ -132,7 +104,7 @@ inline Song ninth_symphony()
     constexpr double CHORUS = 48, BAR = 3;
     const std::array<double, 6> strengths = {0.8, 0.86, 0.74, 0.9, 0.8, 1};
     auto sing = [&](const char* text, const std::vector<int>& shifts, const double& strength, const Part& part) {
-        for (const Note& note : ninth::read(text))
+        for (const Note& note : read_notes(text))
             for (const double& again : {0.0, 16 * BAR})
             {
                 const double beat = note.start + again;
@@ -153,7 +125,7 @@ inline Song ninth_symphony()
     sing(ninth::SOPRANOS, {0, 12}, 1, Part::MELODY);
     sing(ninth::ALTOS, {0}, 0.55, Part::CHORDS);
     sing(ninth::TENORS, {0}, 0.55, Part::CHORDS);
-    for (const Note& note : ninth::read(ninth::CELLOS))
+    for (const Note& note : read_notes(ninth::CELLOS))
         for (const double& again : {0.0, 16 * BAR})
         {
             if (again > 0 && note.start < 16 * BAR)
@@ -169,7 +141,7 @@ inline Song ninth_symphony()
             add(key - 12, CHORUS + beat, note.beats, level, Part::BASS);
         }
     play(ninth::VIOLINS, CHORUS + 32 * BAR, {12}, 0.45, Part::CHORDS);
-    for (const Note& note : ninth::read(ninth::ALTOS))
+    for (const Note& note : read_notes(ninth::ALTOS))
         if (note.start >= 24 * BAR - 1.6)  // the end, with the altos also an octave higher
             add(note.key + 12, CHORUS + 16 * BAR + note.start, note.beats, 0.5, Part::CHORDS);
     const std::string timpani = ninth::TIMPANI;
@@ -181,7 +153,7 @@ inline Song ninth_symphony()
 
     // 3. A scale to the end of the symphony
     constexpr double SCALE = CHORUS + 48 * BAR, TOCHTER = SCALE + BAR, MAESTOSO = TOCHTER + 2, PRESTISSIMO = MAESTOSO + 12;
-    const std::vector<Note> scale = ninth::read("A4:0.25 B4:0.25 C#5:0.25 D5:0.25 E5:0.25 F#5:0.25 G5:0.25 A5:0.25 B5:0.25 C#6:0.25 D6:0.25 F#6:0.25");
+    const std::vector<Note> scale = read_notes("A4:0.25 B4:0.25 C#5:0.25 D5:0.25 E5:0.25 F#5:0.25 G5:0.25 A5:0.25 B5:0.25 C#6:0.25 D6:0.25 F#6:0.25");
     for (const Note& note : scale)
         for (const int& shift : {-24, -12, 0})
             add(note.key + shift, SCALE + note.start, 0.25, 0.5 + 0.15 * note.start, shift == 0 ? Part::MELODY : Part::CHORDS);
@@ -203,7 +175,7 @@ inline Song ninth_symphony()
     play("D4:0.75 D4:0.25 D4:1.5 C#4", MAESTOSO + 6, {0}, 0.6, Part::CHORDS);
     play("D2:0.75 D2:0.25 G2:1.5 A2 A2:0.75 A2:0.25 A2 D2 A2:0.75 A2:0.25", MAESTOSO + 6, {0, -12}, 0.85, Part::BASS);
     auto run = [&](const std::string& names, const double& from, const int& shift, const double& before, const double& after, const Part& part) {
-        std::vector<Note> run_notes = ninth::read(names);
+        std::vector<Note> run_notes = read_notes(names);
         for (std::size_t i = 0; i < run_notes.size(); i++)
         {
             const double progress = static_cast<double>(i) / static_cast<double>(run_notes.size());
@@ -225,7 +197,7 @@ inline Song ninth_symphony()
     // Who repeats a key plays it an octave below the second time, as the pianists do to be this fast
     auto broken = [&](const std::string& text, const double& from, const double& strength, const Part& part) {
         int before = -1;
-        for (const Note& note : ninth::read(text))
+        for (const Note& note : read_notes(text))
         {
             const bool is_again = note.key == before;
             add(is_again ? note.key - 12 : note.key, from + note.start, 0.5, is_again ? 0.8 * strength : strength, part);
@@ -264,7 +236,7 @@ inline Song ninth_symphony()
 
     // The last scale, in triplets, and the last chords
     constexpr double THIRD = 2.0 / 3.0, LAST_CHORDS = CLIMB + 12, LAST = LAST_CHORDS + 4, END = LAST + 11;
-    const std::vector<Note> climb = ninth::read("A5 B5 C#6 D6 E6 F#6 | G6 F#6 G6 A6 B6 C#7 | D7 C#7 D7 E7 F#7 G7");
+    const std::vector<Note> climb = read_notes("A5 B5 C#6 D6 E6 F#6 | G6 F#6 G6 A6 B6 C#7 | D7 C#7 D7 E7 F#7 G7");
     for (std::size_t i = 0; i < climb.size(); i++)
     {
         const double at = CLIMB + THIRD * static_cast<double>(i), strength = 0.6 + 0.022 * static_cast<double>(i);

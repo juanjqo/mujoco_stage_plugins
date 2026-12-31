@@ -10,6 +10,7 @@ This file is part of mujoco_stage_plugins: https://github.com/juanjqo/mujoco_sta
  *
  *   piano_demo rondo_alla_turca
  *   piano_demo canon_in_d
+ *   piano_demo jingle_bells
  *   piano_demo file.mid
  */
 

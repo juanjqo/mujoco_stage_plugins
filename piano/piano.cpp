@@ -61,6 +61,11 @@ const std::map<std::string, Instrument> INSTRUMENTS = {
     {"music_box", {{{1, 1, 2.0}, {2.76, 0.25, 6.0}, {5.4, 0.12, 14.0}}, 4}},
     {"organ", {{{1, 1, 0}, {2, 0.6, 0}, {3, 0.3, 0}, {4, 0.3, 0}, {6, 0.12, 0}, {8, 0.1, 0}}, 40}}};
 
+// The capybara that says the credits of a song: its composer, if there is one. For the others, the one with a wig
+const std::map<std::string, Simulator::CAPPY> CAPPIES = {
+    {"ode_to_joy", Simulator::CAPPY::BEETHOVEN}, {"ninth_symphony", Simulator::CAPPY::BEETHOVEN}, {"fur_elise", Simulator::CAPPY::BEETHOVEN},
+    {"rondo_alla_turca", Simulator::CAPPY::MOZART}, {"jingle_bells", Simulator::CAPPY::CELEBRATING}};
+
 /**
  * The speaker, with the notes that are sounding. It knows nothing about the simulator.
  */
@@ -210,7 +215,7 @@ public:
         add_setting("score", true, "A screen shows the score of the song");
         add_setting("colors", true, "The keys that are down have the color of who plays them");
         add_setting("click", true, "A click on a key plays it, instead of selecting it");
-        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "canon_in_d", "ninth_symphony", "fur_elise", "midi_file"},
+        add_choice_setting("song", "none", {"none", "ode_to_joy", "rondo_alla_turca", "canon_in_d", "ninth_symphony", "fur_elise", "jingle_bells", "midi_file"},
                            "The piano plays it on its own, again and again");
         add_file_setting("midi_file", "", {".mid", ".midi"}, "What it plays, if song is midi_file");
         add_number_setting("speed", 1.0, 0.25, 2, "Of the song");
@@ -416,8 +421,9 @@ private:
             midi_file_ = file;
             song_ = name == "midi_file" ? load_midi(sim, file) : songs_.at(name);
             beat_ = -Drawing::LEAD;  // the first bars fall before the first note
-            if (const std::string& credits = song_->credits; !credits.empty())  // the Cappy with a wig
-                sim.show_assistant_message(credits, Simulator::MESSAGE::INFO, Simulator::CAPPY::NEWTON);
+            const auto cappy = CAPPIES.find(name);
+            if (const std::string& credits = song_->credits; !credits.empty())
+                sim.show_assistant_message(credits, Simulator::MESSAGE::INFO, cappy != CAPPIES.end() ? cappy->second : Simulator::CAPPY::NEWTON);
         }
         const Song& song = *song_;
         const double tempo = get_setting("speed").as_double() * song.tempo / 60;  // beats per second
