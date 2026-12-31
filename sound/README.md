@@ -214,7 +214,7 @@ const double min_force = get_setting("min_force").as_double();
 `libsound.so` has the plugin and miniaudio. You can give that file to somebody who has never heard of miniaudio, if they have:
 
 - the same operating system, and
-- the same version of mujoco_stage. Otherwise, it is not loaded, and the message says both versions.
+- the same version of mujoco_stage (since 2.32.2, only the last number can be different). Otherwise, it is not loaded, and the message says both versions.
 
 It is so because miniaudio was **compiled with the plugin**. It depends on how you add your library:
 

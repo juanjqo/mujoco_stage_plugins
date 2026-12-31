@@ -22,7 +22,8 @@ cd mujoco_stage_plugins
 It works on Linux and macOS, and it is the same as `cmake -B build` and `cmake --build build`. CMake downloads the libraries that the
 plugins need.
 
-**Build them again each time that you update mujoco_stage**: a plugin is only loaded by the version that it was built with.
+**Build them again when you update mujoco_stage**, unless only the last number of its version changes (since 2.32.2): a plugin built with
+2.32.2 is loaded by 2.32.5, but not by 2.33.0.
 
 ## Use
 
