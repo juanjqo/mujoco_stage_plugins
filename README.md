@@ -12,7 +12,14 @@ your program.
 
 ## Build
 
-Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.36.0 or later. Then:
+Install [mujoco_stage](https://github.com/juanjqo/mujoco_stage) 2.36.0 or later. On macOS, also install libusb with
+[Homebrew](https://brew.sh), which the [gamepad](gamepad) needs:
+
+```bash
+brew install libusb
+```
+
+Then:
 
 ```bash
 git clone https://github.com/juanjqo/mujoco_stage_plugins.git
@@ -46,4 +53,4 @@ those of a robot driver, is better in its own repository.
 
 ## License
 
-LGPL-3.0-or-later, as mujoco_stage. miniaudio is in the public domain, or MIT-0. SDL uses the zlib license.
+LGPL-3.0-or-later, as mujoco_stage. miniaudio is in the public domain, or MIT-0. SDL uses the zlib license, and libusb, LGPL-2.1-or-later.

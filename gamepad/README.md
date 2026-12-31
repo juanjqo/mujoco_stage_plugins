@@ -6,7 +6,16 @@ move the joints of any robot, without code.
 It opens the first gamepad that it finds, also if you plug it in later. Xbox, PlayStation, Nintendo, 8BitDo and many others work. For an
 8BitDo Ultimate 2C Wireless, use its 2.4 GHz receiver or a USB cable.
 
+If it does not find any, a message tells it after two seconds. On macOS, the usual reason is that libusb was not installed when the plugin was
+built: macOS does not have a driver for the gamepads that connect as those of the Xbox 360, and libusb reads them.
+
 ## Try it
+
+On macOS, first install libusb with [Homebrew](https://brew.sh). Linux does not need it:
+
+```bash
+brew install libusb
+```
 
 From the root of this repository, with mujoco_stage installed:
 
@@ -116,5 +125,5 @@ cmake -S gamepad -B build-gamepad
 cmake --build build-gamepad
 ```
 
-Inside, it uses [SDL](https://libsdl.org), which you do not need to know nor install: CMake takes the one of the computer (SDL 3.2 or later, or 2.0.14
-or later), or downloads it and builds it into the plugin.
+Inside, it uses [SDL](https://libsdl.org), which you do not need to know nor install: on Linux, CMake takes the one of the computer (SDL 3.2 or
+later, or 2.0.14 or later), or downloads it and builds it into the plugin. On macOS it always builds it, with [libusb](https://libusb.info).

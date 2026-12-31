@@ -10,10 +10,13 @@ endif()
 
 find_package(mujoco_stage 2.36.0 REQUIRED)
 
-# Use the SDL of the computer if there is one. Otherwise build SDL3 into the plugin
-find_package(SDL3 3.2 QUIET CONFIG)
-if(NOT TARGET SDL3::SDL3)
-    find_package(SDL2 2.0.14 QUIET CONFIG)
+# Use the SDL of the computer if there is one. Otherwise build SDL3 into the plugin. On macOS, always build it: the system does not have a
+# driver for the wired gamepads of the Xbox 360 kind, and that of Homebrew is built without libusb, which reads them
+if(NOT APPLE)
+    find_package(SDL3 3.2 QUIET CONFIG)
+    if(NOT TARGET SDL3::SDL3)
+        find_package(SDL2 2.0.14 QUIET CONFIG)
+    endif()
 endif()
 if(NOT TARGET SDL3::SDL3 AND NOT TARGET SDL2::SDL2)
     include(FetchContent)
@@ -21,10 +24,21 @@ if(NOT TARGET SDL3::SDL3 AND NOT TARGET SDL2::SDL2)
     set(SDL_STATIC ON)
     set(SDL_TEST_LIBRARY OFF)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    foreach(part VIDEO AUDIO CAMERA RENDER GPU)
+        set(SDL_${part} OFF)  # only the gamepads are used
+    endforeach()
+    set(SDL_UNIX_CONSOLE_BUILD ON)  # without video, it does not need X11 nor Wayland
+    if(APPLE)
+        set(SDL_HIDAPI_LIBUSB_SHARED OFF)  # link libusb, since it would not be found in the folder of Homebrew
+    endif()
     FetchContent_Declare(sdl3
-        URL https://github.com/libsdl-org/SDL/releases/download/release-3.2.20/SDL3-3.2.20.tar.gz
-        URL_HASH SHA256=467600ae090dd28616fa37369faf4e3143198ff1da37729b552137e47f751a67)
+        URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+        URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427)
     FetchContent_MakeAvailable(sdl3)
+    if(APPLE AND NOT LibUSB_LIBRARY)
+        message(WARNING "libusb is not installed, so the gamepad plugin will not find many wired gamepads, e.g., those of Xbox and 8BitDo. "
+                        "Install it and build again: brew install libusb")
+    endif()
 endif()
 
 # The gamepad for your program: link this and include <mujoco_stage_plugins/Gamepad.h>. SDL stays inside

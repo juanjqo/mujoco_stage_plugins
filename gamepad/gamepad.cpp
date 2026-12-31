@@ -210,7 +210,8 @@ class Gamepad::Impl
 public:
     //---- Main thread
     std::unique_ptr<Controller> controller_;
-    Clock::time_point retry_;
+    Clock::time_point retry_, start_;
+    bool told_missing_ = false;
 
     //---- With mutex_, which is not held while calling the simulator nor SDL
     mutable std::mutex mutex_;
@@ -451,6 +452,8 @@ std::string Gamepad::to_string(const BUTTON& button) { return BUTTONS.at(static_
 void Gamepad::start(Simulator& sim)
 {
     impl_->controller_ = std::make_unique<Controller>();
+    impl_->start_ = Clock::now();
+    impl_->told_missing_ = false;
     impl_->configure(sim, *this);
 }
 
@@ -488,6 +491,9 @@ void Gamepad::update(Simulator& sim)
             name = controller.name();
             sim.log_message("Gamepad connected: " + name + ".");
         }
+        else if (!impl_->told_missing_ && now - impl_->start_ > std::chrono::seconds(2))
+            sim.log_message("There is no gamepad. Connect it, and it will be used.", Simulator::MESSAGE::WARNING);
+        impl_->told_missing_ = impl_->told_missing_ || !name.empty() || now - impl_->start_ > std::chrono::seconds(2);
     }
     const State state = controller.connected() ? controller.read() : State();
     if (was_connected && !state.connected)
